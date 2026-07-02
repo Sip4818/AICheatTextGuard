@@ -17,7 +17,7 @@ AITextGuard is a Python ML/MLOps project for detecting AI-generated text. It con
 Install dependencies:
 
 ```bash
-pip install -r requirements.txt
+uv sync --dev
 ```
 
 Run the full training pipeline through DVC:
@@ -29,19 +29,19 @@ dvc repro
 Run the imperative training pipeline:
 
 ```bash
-python main.py
+uv run python main.py
 ```
 
 Run the FastAPI backend locally:
 
 ```bash
-uvicorn app:app --host 0.0.0.0 --port 8080
+uv run uvicorn app:app --host 0.0.0.0 --port 8080
 ```
 
 Run the Streamlit UI locally:
 
 ```bash
-streamlit run ui/streamlit_app.py
+uv run streamlit run ui/streamlit_app.py
 ```
 
 Run the composed app:
@@ -56,7 +56,7 @@ Run tests:
 pytest
 ```
 
-**Current status of project**: The current test coverage is minimal. Most test files (like `tests/test_basic.py`, `tests/test_security.py`, etc.) are empty placeholder files. We need to implement all the test cases to ensure reliability and correctness of the pipeline and application components.
+**Current status of project**: The current test coverage is minimal. Most test files (like `tests/test_basic.py`, `tests/test_security.py`, etc.) are empty placeholder files. We need to implement all the test cases to ensure reliability and correctness of the pipeline and application components. Dependencies are managed via `pyproject.toml` + `uv` lockfile.
 
 
 ## Key Files And Directories
@@ -128,8 +128,10 @@ Do not manually edit generated artifacts unless the user explicitly asks. Prefer
 - Implemented core test cases for the FastAPI backend in `tests/test_api.py` (including valid request and length constraints).
 - Added detailed phased plan for backend tests under `## Plan: Backend Tests (Phased)`.
 - Added commit message convention: include `[AI assistance]` for AI-assisted commits.
+- Migrated dependency management from `requirements.txt`/`pip` to `pyproject.toml` + `uv` lockfile. Updated `Dockerfile`s, CI workflow, and docs.
 
 ## Plan: Migrate to `uv`
+
 
 ### What is `uv`?
 `uv` is a fast Python package manager (pip/pip-tools alternative) by Astral (the Ruff authors). It resolves and installs dependencies much faster than pip and supports `uv.lock` for reproducible builds.
@@ -174,6 +176,16 @@ uv lock
 - [ ] Update docs and commands
 - [ ] Full validation (dvc repro, pytest, ruff, mypy)
 
+
+
+### Status
+[x] Install `uv` and verify
+[x] Create/replace dependency definition (e.g., `pyproject.toml`)
+[x] Generate `uv.lock`
+[x] Update CI/CD workflow
+[x] Update Dockerfiles
+[x] Update docs and commands
+[ ] Full validation (dvc repro, pytest, ruff, mypy)
 
 ## Plan: Implement Test Cases for the Entire Project
 
