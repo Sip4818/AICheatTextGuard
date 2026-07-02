@@ -195,178 +195,136 @@ uv lock
 - Data validation tests use **small in-memory DataFrames** instead of real CSVs.
 - Pipeline component tests mock their dependencies and verify artifact outputs, error handling, and edge cases.
 - No real model files, GCS buckets, or Redis instances are required to run the tests.
+- Use the numbered task format `X.Y` below to track progress.
 
 ### Test Files and Coverage
 
-#### 1. `tests/test_basic.py` — Placeholder → Utils & Exceptions
-- **Source**: `src/utils/common.py`, `src/utils/exception.py`, `src/utils/logger.py`
-- **Test cases**:
-  - `test_assert_file_exists` — file exists / does not exist
-  - `test_is_yaml_content_empty` — empty / non-empty YAML
-  - `test_read_yaml` — valid YAML, missing file, empty file, invalid structure, YAML syntax error
-  - `test_write_yaml` — writes correct content, creates parent dirs
-  - `test_create_dir` — creates dir, handles existing dir
-  - `test_upload_to_gcs` — mocks `storage.Client`, tests upload success / file not found / overwrite skip
-  - `test_download_from_gcs` — mocks `storage.Client`, tests download success / bucket not found / blob not found
-  - `test_read_csv_file` — valid CSV, non-CSV path, missing file
-  - `test_save_csv` — saves correctly, creates parent dirs
-  - `test_read_object` — valid pkl, missing file
-  - `test_save_object` — saves correctly, creates parent dirs
-  - `test_log_file_size` — valid file, missing file
-  - `test_read_numpy` — valid `.npy`, non-`.npy` path
-  - `test_save_numpy` — saves correctly, creates parent dirs
-  - `test_extract_params` — basic extraction, non-primitive values converted to float
-  - `test_to_dict` — nested ConfigBox, plain dict, list, primitive
-  - `test_AITextException` — with traceback / without traceback, `__str__` format
-  - `test_logger` — logger is configured, has file and console handlers (smoke test)
+#### 1. `tests/test_basic.py` — Utils & Exceptions
+
+**1.1** `test_assert_file_exists` — file exists / does not exist
+**1.2** `test_is_yaml_content_empty` — empty / non-empty YAML
+**1.3** `test_read_yaml` — valid YAML, missing file, empty file, invalid structure, YAML syntax error
+**1.4** `test_write_yaml` — writes correct content, creates parent dirs
+**1.5** `test_create_dir` — creates dir, handles existing dir
+**1.6** `test_upload_to_gcs` — mocks `storage.Client`, tests upload success / file not found / overwrite skip
+**1.7** `test_download_from_gcs` — mocks `storage.Client`, tests download success / bucket not found / blob not found
+**1.8** `test_read_csv_file` — valid CSV, non-CSV path, missing file
+**1.9** `test_save_csv` — saves correctly, creates parent dirs
+**1.10** `test_read_object` — valid pkl, missing file
+**1.11** `test_save_object` — saves correctly, creates parent dirs
+**1.12** `test_log_file_size` — valid file, missing file
+**1.13** `test_read_numpy` — valid `.npy`, non-`.npy` path
+**1.14** `test_save_numpy` — saves correctly, creates parent dirs
+**1.15** `test_extract_params` — basic extraction, non-primitive values converted to float
+**1.16** `test_to_dict` — nested ConfigBox, plain dict, list, primitive
+**1.17** `test_AITextException` — with traceback / without traceback, `__str__` format
+**1.18** `test_logger` — logger is configured, has file and console handlers (smoke test)
 
 #### 2. `tests/test_config.py` — Config Entities & ConfigurationManager
-- **Source**: `config/configuration.py`, `config/training_pipeline_config.py`, `src/entity/config_entity.py`, `src/entity/model_trainer_tuning_entity.py`, `src/entity/model_trainer_final_params_entity.py`
-- *(Already partially implemented with tests for all config entity retrieval methods)*
-- **Additional cases**:
-  - `test_config_init_missing_yaml` — `ConfigurationManager` raises on missing config YAML
-  - `test_config_init_empty_yaml` — `ConfigurationManager` handles empty params YAML (writes defaults)
-  - `test_get_data_ingestion_config_creates_dirs` — verifies root dir is created
-  - `test_get_model_trainer_tuning_config` — returns correct `ModelTrainerTuningConfig` with nested spaces
-  - `test_get_model_trainer_final_params_config` — returns correct `ModelTrainerFinalParamsConfig`
-  - `test_training_pipeline_config` — `TrainingPipelineConfig` has correct defaults
-  - Config entity dataclass tests: each entity creates correctly with valid/invalid inputs
+
+**2.1** `test_config_init_missing_yaml` — `ConfigurationManager` raises on missing config YAML
+**2.2** `test_config_init_empty_yaml` — handles empty params YAML (writes defaults)
+**2.3** `test_get_data_ingestion_config_creates_dirs` — verifies root dir is created
+**2.4** `test_get_model_trainer_tuning_config` — returns correct `ModelTrainerTuningConfig` with nested spaces
+**2.5** `test_get_model_trainer_final_params_config` — returns correct `ModelTrainerFinalParamsConfig`
+**2.6** `test_training_pipeline_config` — `TrainingPipelineConfig` has correct defaults
+**2.7** Config entity dataclass tests — each entity creates correctly with valid/invalid inputs
 
 #### 3. `tests/test_feature_engineering.py` — Feature Generation
-- **Source**: `src/feature_generation/basic_features.py`, `src/feature_generation/transformer_embedding.py`
-- **Test cases for `BasicFeatureGenerator`**:
-  - `test_get_cleaned_string` — lowercasing, special char removal, whitespace normalization, non-string input returns `""`
-  - `test_get_punctuation_count` — various punctuation patterns
-  - `test_get_avg_word_length` — normal text, empty string returns `0.0`, single word
-  - `test_get_capital_words_count` — uppercase words, mixed case, no uppercase
-  - `test_get_stopword_count` — multiple stopwords, no stopwords
-  - `test_transform` — full transform on a sample DataFrame with `text` column, verifies all feature columns exist
-  - `test_transform_missing_text_column` — raises `KeyError`
-  - `test_fit_returns_self` — `fit()` returns `self`
-- **Test cases for `EmbeddingFeaturesGenerator`**:
-  - `test_init` — stores model_path and model_name defaults
-  - `test_fit` — mocks `SentenceTransformer` to verify model is loaded with correct args
-  - `test_transform` — mocks model.encode, uses DataFrame with `cleaned_text` and numeric columns, verifies output shape
-  - `test_transform_missing_cleaned_text` — raises `KeyError`
+
+**3.1** `test_get_cleaned_string` — lowercasing, special char removal, whitespace normalization, non-string input returns `""`
+**3.2** `test_get_punctuation_count` — various punctuation patterns
+**3.3** `test_get_avg_word_length` — normal text, empty string returns `0.0`, single word
+**3.4** `test_get_capital_words_count` — uppercase words, mixed case, no uppercase
+**3.5** `test_get_stopword_count` — multiple stopwords, no stopwords
+**3.6** `test_transform` — full transform on a sample DataFrame with `text` column, verifies all feature columns exist
+**3.7** `test_transform_missing_text_column` — raises `KeyError`
+**3.8** `test_fit_returns_self` — `fit()` returns `self`
+**3.9** `test_init` — stores model_path and model_name defaults
+**3.10** `test_fit` — mocks `SentenceTransformer` to verify model is loaded with correct args
+**3.11** `test_transform` — mocks model.encode, uses DataFrame with `cleaned_text` and numeric columns, verifies output shape
+**3.12** `test_transform_missing_cleaned_text` — raises `KeyError`
 
 #### 4. `tests/test_preprocessing.py` — Data Transformation
-- **Source**: `src/components/data_transformation.py`
-- **Test cases**:
-  - `test_split_data` — splits X and y correctly from a sample DataFrame
-  - `test_split_data_missing_target` — raises error when target column missing
-  - `test_initiate_data_transformation` — mocks `read_csv_file`, `BasicFeatureGenerator`, `EmbeddingFeaturesGenerator`, verifies pipeline fit_transform is called, numpy array and pipeline object are saved
-  - `test_initiate_data_transformation_file_not_found` — handles missing CSV gracefully
-  - `test_identity_func` — returns input unchanged
+
+**4.1** `test_split_data` — splits X and y correctly from a sample DataFrame
+**4.2** `test_split_data_missing_target` — raises error when target column missing
+**4.3** `test_initiate_data_transformation` — mocks `read_csv_file`, `BasicFeatureGenerator`, `EmbeddingFeaturesGenerator`, verifies pipeline fit_transform is called, numpy array and pipeline object are saved
+**4.4** `test_initiate_data_transformation_file_not_found` — handles missing CSV gracefully
+**4.5** `test_identity_func` — returns input unchanged
 
 #### 5. `tests/test_validation.py` — Data Validation
-- **Source**: `src/components/data_validation.py`
-- **Test cases**:
-  - `test_validate_schema` — all required columns present / missing columns
-  - `test_validate_missing_values` — no missing values, has NaN, empty strings in `text` column
-  - `test_validate_allowed_values` — valid values, invalid values, truncation to 10 reported indices
-  - `test_validate_dtype` — matching dtypes, mismatched dtypes
-  - `test_validate_data_drift_and_leakage` — no overlap, some overlap, overlap with NaN handling
-  - `test_initiate_data_validation` — mocks `read_csv_file`, verifies report JSON is written with all sections, returns `DataValidationArtifact`
-  - `test_initiate_data_validation_raises` — handles exceptions during validation
+
+**5.1** `test_validate_schema` — all required columns present / missing columns
+**5.2** `test_validate_missing_values` — no missing values, has NaN, empty strings in `text` column
+**5.3** `test_validate_allowed_values` — valid values, invalid values, truncation to 10 reported indices
+**5.4** `test_validate_dtype` — matching dtypes, mismatched dtypes
+**5.5** `test_validate_data_drift_and_leakage` — no overlap, some overlap, overlap with NaN handling
+**5.6** `test_initiate_data_validation` — mocks `read_csv_file`, verifies report JSON is written with all sections, returns `DataValidationArtifact`
+**5.7** `test_initiate_data_validation_raises` — handles exceptions during validation
 
 #### 6. `tests/test_pipeline.py` — Pipeline Components
-- **Source**: `src/components/data_ingestion.py`, `src/components/model_trainer.py`, `src/components/model_evaluation.py`, `src/pipeline/training/training_pipeline.py`, `src/pipeline/prediction/prediction_pipeline.py`
-- **`DataIngestion`**:
-  - `test_download_data` — mocks `download_from_gcs`, verifies call with correct args
-  - `test_download_data_raises` — mocks failure in `download_from_gcs`
-  - `test_initiate_data_ingestion` — mocks download, file assertions, CSV read, train/test split, CSV saves, returns `DataIngestionArtifact`
-  - `test_initiate_data_ingestion_no_download` — when `to_download_data=False`
-  - `test_initiate_data_ingestion_missing_data` — raises when data file missing after download
-- **`ModelTrainer`**:
-  - `test_init` — mocks `read_object` for preprocessor, verifies `object_storage`
-  - `test_generate_oof_xgb_preds` — mocks StratifiedKFold, XGBClassifier fit/predict, numpy saves
-  - `test_generate_oof_lr_preds` — mocks StratifiedKFold, Pipeline fit/predict, numpy saves
-  - `test_log_metrics` — verifies AUC, precision, recall, F1 calculation
-  - `test_train` — mocks and verifies all model saves and object_storage updates
-  - `test_initiate_model_training` — full flow with tuning enabled / disabled, verifies final stacked model save
-  - `test_initiate_model_training_tuning_enabled` — mocks Tuner, verifies params YAML write
-- **`ModelEvaluation`**:
-  - `test_split_data` — splits X/y correctly
-  - `test_write_report` — writes JSON correctly
-  - `test_push_model_to_gcs` — mocks `upload_to_gcs`
-  - `test_initiate_model_evaluation` — mocks model read, test data read, computes metrics, saves JSON and plot
-  - `test_initiate_model_evaluation_push_model` — verifies GCS push when config flag is True
-- **`TrainingPipeline`**:
-  - `test_full_pipeline_orchestration` — mocks all 4 stage methods, verifies they are called in order
-  - `test_pipeline_initialization` — `TrainingPipeline.__init__` creates `ConfigurationManager`
-- **`PredictionPipeline`**:
-  - `test_init` — mocks `read_object`, loads model
-  - `test_predict` — mocks model's `predict_proba`, returns expected array
+
+**6.1** `test_download_data` — mocks `download_from_gcs`, verifies call with correct args
+**6.2** `test_download_data_raises` — mocks failure in `download_from_gcs`
+**6.3** `test_initiate_data_ingestion` — mocks download, file assertions, CSV read, train/test split, CSV saves, returns `DataIngestionArtifact`
+**6.4** `test_initiate_data_ingestion_no_download` — when `to_download_data=False`
+**6.5** `test_initiate_data_ingestion_missing_data` — raises when data file missing after download
+**6.6** `test_init` — mocks `read_object` for preprocessor, verifies `object_storage`
+**6.7** `test_generate_oof_xgb_preds` — mocks StratifiedKFold, XGBClassifier fit/predict, numpy saves
+**6.8** `test_generate_oof_lr_preds` — mocks StratifiedKFold, Pipeline fit/predict, numpy saves
+**6.9** `test_log_metrics` — verifies AUC, precision, recall, F1 calculation
+**6.10** `test_train` — mocks and verifies all model saves and object_storage updates
+**6.11** `test_initiate_model_training` — full flow with tuning enabled / disabled, verifies final stacked model save
+**6.12** `test_initiate_model_training_tuning_enabled` — mocks Tuner, verifies params YAML write
+**6.13** `test_split_data` — splits X/y correctly
+**6.14** `test_write_report` — writes JSON correctly
+**6.15** `test_push_model_to_gcs` — mocks `upload_to_gcs`
+**6.16** `test_initiate_model_evaluation` — mocks model read, test data read, computes metrics, saves JSON and plot
+**6.17** `test_initiate_model_evaluation_push_model` — verifies GCS push when config flag is True
+**6.18** `test_full_pipeline_orchestration` — mocks all 4 stage methods, verifies they are called in order
+**6.19** `test_pipeline_initialization` — `TrainingPipeline.__init__` creates `ConfigurationManager`
+**6.20** `test_prediction_pipeline_init` — mocks `read_object`, loads model
+**6.21** `test_prediction_pipeline_predict` — mocks model's `predict_proba`, returns expected array
 
 #### 7. `tests/test_model.py` — Model & Tuning
-- **Source**: `src/tuning/tuner.py`, `src/tuning/_objective.py`, `src/tuning/_search_spaces.py`, `src/tuning/_utils.py`
-- **`SearchSpaces`**:
-  - `test_build_space_float` — suggests float with/without log
-  - `test_build_space_int` — suggests int
-  - `test_build_space_categorical` — suggests categorical
-  - `test_build_space_unsupported_type` — raises `ValueError`
-- **`Objective`**:
-  - `test_call` — mocks `_build_model` and `_evaluate`, returns AUC score
-  - `test_build_model_lr` — creates `LogisticRegression` with params
-  - `test_build_model_xgb` — creates `XGBClassifier` with params
-  - `test_build_model_unknown` — raises `ValueError`
-  - `test_evaluate` — mocks `cross_val_score`, returns mean AUC
-- **`Tuner`**:
-  - `test_tune_xgb_level1` — mocks `Objective`, `optuna.create_study`, mlflow, verifies best params returned
-  - `test_tune_lr_level1` — same for LR level 1
-  - `test_tune_lr_level2` — same for LR level 2, verifies ValueError when X_meta is None
-  - `test_setup_mlflow` — mocks mlflow experiment creation
-- **`_utils`**:
-  - `test_set_seed` — seeds random and numpy
-  - `test_save_study_best_params` — writes JSON correctly
-  - `test_save_study` — saves trials DataFrame as CSV
-  - `test_print_study_results` — smoke test (print capture)
-  - `test_namespace_params` — prefixes keys correctly
+
+**7.1** `test_build_space_float` — suggests float with/without log
+**7.2** `test_build_space_int` — suggests int
+**7.3** `test_build_space_categorical` — suggests categorical
+**7.4** `test_build_space_unsupported_type` — raises `ValueError`
+**7.5** `test_call` — mocks `_build_model` and `_evaluate`, returns AUC score
+**7.6** `test_build_model_lr` — creates `LogisticRegression` with params
+**7.7** `test_build_model_xgb` — creates `XGBClassifier` with params
+**7.8** `test_build_model_unknown` — raises `ValueError`
+**7.9** `test_evaluate` — mocks `cross_val_score`, returns mean AUC
+**7.10** `test_tune_xgb_level1` — mocks `Objective`, `optuna.create_study`, mlflow, verifies best params returned
+**7.11** `test_tune_lr_level1` — same for LR level 1
+**7.12** `test_tune_lr_level2` — same for LR level 2, verifies ValueError when X_meta is None
+**7.13** `test_setup_mlflow` — mocks mlflow experiment creation
+**7.14** `test_set_seed` — seeds random and numpy
+**7.15** `test_save_study_best_params` — writes JSON correctly
+**7.16** `test_save_study` — saves trials DataFrame as CSV
+**7.17** `test_print_study_results` — smoke test (print capture)
+**7.18** `test_namespace_params` — prefixes keys correctly
 
 #### 8. `tests/test_api.py` — FastAPI Backend
-- **Source**: `app.py`
-- *(Already has 3 tests: valid request, too short, too long)*
-- **Additional cases**:
-  - `test_predict_redis_cache_hit` — mocks Redis `get`, verifies cached response returned
-  - `test_predict_redis_not_available` — mocks `r = None` scenario
-  - `test_predict_redis_get_error` — mocks RedisError on get, falls through to prediction
-  - `test_predict_redis_set_error` — mocks RedisError on set, still returns prediction
-  - `test_cache_key` — `PredictRequest.cache_key()` returns deterministic SHA-256 hash
-  - `test_predict_invalid_payload` — missing `text` key, non-string text
-  - `test_predict_predictor_raises` — mocks `predictor.predict` to raise, verifies 500
+
+**8.1** `test_predict_redis_cache_hit` — mocks Redis `get`, verifies cached response returned
+**8.2** `test_predict_redis_not_available` — mocks `r = None` scenario
+**8.3** `test_predict_redis_get_error` — mocks RedisError on get, falls through to prediction
+**8.4** `test_predict_redis_set_error` — mocks RedisError on set, still returns prediction
+**8.5** `test_cache_key` — `PredictRequest.cache_key()` returns deterministic SHA-256 hash
+**8.6** `test_predict_invalid_payload` — missing `text` key, non-string text
+**8.7** `test_predict_predictor_raises` — mocks `predictor.predict` to raise, verifies 500
 
 #### 9. `tests/test_security.py` — Security & Input Validation
-- **Source**: `app.py` (Pydantic model), `ui/streamlit_app.py`
-- **Test cases**:
-  - `test_predict_request_min_length` — Pydantic model validates `text` >= 250 chars
-  - `test_predict_request_max_length` — Pydantic model validates `text` <= 5000 chars
-  - `test_predict_request_exact_boundaries` — exactly 250 chars, exactly 5000 chars
-  - `test_streamlit_backend_url_required` — verifies `ValueError` when `BACKEND_URL` not set
 
-### Running the Tests
+**9.1** `test_predict_request_min_length` — Pydantic model validates `text` >= 250 chars
+**9.2** `test_predict_request_max_length` — Pydantic model validates `text` <= 5000 chars
+**9.3** `test_predict_request_exact_boundaries` — exactly 250 chars, exactly 5000 chars
+**9.4** `test_streamlit_backend_url_required` — verifies `ValueError` when `BACKEND_URL` not set
 
-```bash
-# Run all tests
-pytest tests/ -v
-
-# Run specific test file
-pytest tests/test_validation.py -v
-
-# Run with coverage
-pytest tests/ -v --cov=src --cov=app --cov-report=term-missing
-```
-
-### Implementation Order (Recommended)
-
-1. **`tests/test_basic.py`** — Utils & exceptions (foundational, no complex dependencies)
-2. **`tests/test_config.py`** — Config entities (already partially done, add remaining cases)
-3. **`tests/test_validation.py`** — Data validation (pure logic, DataFrame-based)
-4. **`tests/test_feature_engineering.py`** — Feature generation (standalone transformers)
-5. **`tests/test_preprocessing.py`** — Data transformation (builds on feature gen)
-6. **`tests/test_model.py`** — Model & tuning (model logic, search spaces)
-7. **`tests/test_pipeline.py`** — Pipeline components (heavily mocked)
-8. **`tests/test_api.py`** — API (builds on prediction pipeline mocks)
-9. **`tests/test_security.py`** — Security & input validation
 ## Plan: Backend Tests (Phased)
 
 ### Scope
@@ -397,9 +355,19 @@ This plan covers the **backend** of AITextGuard \— the FastAPI application, pr
 | `mock_predictor` | Patches `PredictionPipeline.predict` to return controlled probabilities |
 | `mock_redis_available` | Patches `app.r` to a mock Redis client |
 | `mock_redis_unavailable` | Patches `app.r = None` |
-| `client` | `TestClient(app)' with model-loading suppressed at import |
+| `client` | `TestClient(app)` with model-loading suppressed at import |
 | `sample_df` | Small in-memory DataFrame for prediction pipeline tests |
 | `mock_model_object` | A mock with `predict_proba` returning known values |
+
+**Tasks**:
+- **1.1** Create `tests/conftest.py`
+- **1.2** Add `valid_text` fixture
+- **1.3** Add `mock_predictor` fixture
+- **1.4** Add `mock_redis_available` fixture
+- **1.5** Add `mock_redis_unavailable` fixture
+- **1.6** Add `client` fixture
+- **1.7** Add `sample_df` fixture
+- **1.8** Add `mock_model_object` fixture
 
 ---
 
@@ -407,15 +375,15 @@ This plan covers the **backend** of AITextGuard \— the FastAPI application, pr
 
 **Goal**: Test the `PredictionPipeline` class that sits behind the API endpoint.
 
-**File**: `tests/test_pipeline.py` (implement \— currently empty placeholder)
+**File**: `tests/test_pipeline.py` (implement — currently empty placeholder)
 
-| Test | What it verifies |
+| Task | What it verifies |
 |---|---|
-| `test_prediction_pipeline_init` | `__init__` calls `read_object` with correct path |
-| `test_prediction_pipeline_init_file_not_found` | Raises when model file is missing |
-| `test_prediction_pipeline_predict` | `predict()` calls `model.predict_proba()` and returns expected array |
-| `test_prediction_pipeline_predict_empty_df` | Handles empty DataFrame gracefully |
-| `test_prediction_pipeline_predict_model_raises` | Propagates exception when model predict fails |
+| **2.1** | `test_prediction_pipeline_init` — `__init__` calls `read_object` with correct path |
+| **2.2** | `test_prediction_pipeline_init_file_not_found` — Raises when model file is missing |
+| **2.3** | `test_prediction_pipeline_predict` — `predict()` calls `model.predict_proba()` and returns expected array |
+| **2.4** | `test_prediction_pipeline_predict_empty_df` — Handles empty DataFrame gracefully |
+| **2.5** | `test_prediction_pipeline_predict_model_raises` — Propagates exception when model predict fails |
 
 **Mocks needed**: `src.utils.common.read_object`
 
@@ -432,20 +400,20 @@ This plan covers the **backend** of AITextGuard \— the FastAPI application, pr
 
 **New tests to add**:
 
-| Test | What it verifies |
+| Task | What it verifies |
 |---|---|
-| `test_predict_redis_cache_hit` | Mock Redis `get` returns cached JSON; endpoint returns it without calling predictor |
-| `test_predict_redis_cache_miss` | Redis `get` returns None; predictor is called and result returned |
-| `test_predict_redis_not_available` | `r = None`; skips Redis entirely, predictor is called |
-| `test_predict_redis_get_error` | `redis.exceptions.RedisError` on get caught; falls through to prediction |
-| `test_predict_redis_set_error` | `redis.exceptions.RedisError` on set caught; still returns prediction |
-| `test_predict_invalid_payload_missing_text` | POST with `{}` returns 422 |
-| `test_predict_invalid_payload_non_string` | POST with `{"text": 123}` returns 422 |
-| `test_predict_predictor_raises` | When `predictor.predict` raises, endpoint returns 500 |
-| `test_predict_cache_key_deterministic` | Same input produces same cache key |
-| `test_predict_cache_key_different_inputs` | Different inputs produce different cache keys |
-| `test_predict_response_structure` | Valid response has exactly `{"probability": float}` |
-| `test_predict_probability_range` | Returned probability is between 0.0 and 1.0 |
+| **3.1** | `test_predict_redis_cache_hit` — Mock Redis `get` returns cached JSON; endpoint returns it without calling predictor |
+| **3.2** | `test_predict_redis_cache_miss` — Redis `get` returns None; predictor is called and result returned |
+| **3.3** | `test_predict_redis_not_available` — `r = None`; skips Redis entirely, predictor is called |
+| **3.4** | `test_predict_redis_get_error` — `redis.exceptions.RedisError` on get caught; falls through to prediction |
+| **3.5** | `test_predict_redis_set_error` — `redis.exceptions.RedisError` on set caught; still returns prediction |
+| **3.6** | `test_predict_invalid_payload_missing_text` — POST with `{}` returns 422 |
+| **3.7** | `test_predict_invalid_payload_non_string` — POST with `{"text": 123}` returns 422 |
+| **3.8** | `test_predict_predictor_raises` — When `predictor.predict` raises, endpoint returns 500 |
+| **3.9** | `test_predict_cache_key_deterministic` — Same input produces same cache key |
+| **3.10** | `test_predict_cache_key_different_inputs` — Different inputs produce different cache keys |
+| **3.11** | `test_predict_response_structure` — Valid response has exactly `{"probability": float}` |
+| **3.12** | `test_predict_probability_range` — Returned probability is between 0.0 and 1.0 |
 
 **Mocks needed**: `app.predictor.predict`, `app.r.get`, `app.r.set`, `app.r.ping`
 
@@ -455,20 +423,20 @@ This plan covers the **backend** of AITextGuard \— the FastAPI application, pr
 
 **Goal**: Test Pydantic request validation and backend-related security concerns.
 
-**File**: `tests/test_security.py` (implement \— currently empty placeholder)
+**File**: `tests/test_security.py` (implement — currently empty placeholder)
 
-| Test | What it verifies |
+| Task | What it verifies |
 |---|---|
-| `test_predict_request_min_length` | Text < 250 chars raises validation error |
-| `test_predict_request_max_length` | Text > 5000 chars raises validation error |
-| `test_predict_request_exact_min_boundary` | Exactly 250 chars is valid |
-| `test_predict_request_exact_max_boundary` | Exactly 5000 chars is valid |
-| `test_predict_request_empty_string` | Empty string raises validation error |
-| `test_predict_request_whitespace_only` | Whitespace string of valid length behavior |
-| `test_predict_request_cache_key_format` | `cache_key()` returns string starting with "Predict:" and is valid SHA-256 hex |
-| `test_predict_request_cache_key_length` | Full cache key length is predictable |
-| `test_streamlit_backend_url_required` | When `BACKEND_URL` is unset, raises `ValueError` |
-| `test_streamlit_backend_url_set` | When `BACKEND_URL` is set, `API_URL` matches it |
+| **4.1** | `test_predict_request_min_length` — Text < 250 chars raises validation error |
+| **4.2** | `test_predict_request_max_length` — Text > 5000 chars raises validation error |
+| **4.3** | `test_predict_request_exact_min_boundary` — Exactly 250 chars is valid |
+| **4.4** | `test_predict_request_exact_max_boundary` — Exactly 5000 chars is valid |
+| **4.5** | `test_predict_request_empty_string` — Empty string raises validation error |
+| **4.6** | `test_predict_request_whitespace_only` — Whitespace string of valid length behavior |
+| **4.7** | `test_predict_request_cache_key_format` — `cache_key()` returns string starting with "Predict:" and is valid SHA-256 hex |
+| **4.8** | `test_predict_request_cache_key_length` — Full cache key length is predictable |
+| **4.9** | `test_streamlit_backend_url_required` — When `BACKEND_URL` is unset, raises `ValueError` |
+| **4.10** | `test_streamlit_backend_url_set` — When `BACKEND_URL` is set, `API_URL` matches it |
 
 ---
 
@@ -476,20 +444,19 @@ This plan covers the **backend** of AITextGuard \— the FastAPI application, pr
 
 **Goal**: Test utility functions that the backend depends on.
 
-**File**: `tests/test_basic.py` (implement \— currently empty placeholder)
+**File**: `tests/test_basic.py` (implement — currently empty placeholder)
 
-| Test | What it verifies |
+| Task | What it verifies |
 |---|---|
-| `test_read_object_valid` | Reads valid `.pkl` and returns loaded object |
-| `test_read_object_missing_file` | Raises `AITextException` when file does not exist |
-| `test_read_object_corrupted_file` | Handles corrupted pickle gracefully |
-| `test_read_object_invalid_path` | Non-existent path raises |
-| `test_assert_file_exists_valid` | No exception for existing file |
-| `test_assert_file_exists_missing` | Raises `AITextException` for missing file |
-| `test_log_file_size_valid` | Returns expected size for known file |
-| `test_log_file_size_missing` | Raises for missing file |
-| `test_to_dict_with_configbox` | Converts nested `ConfigBox` to plain dict |
-| `test_to_dict_with_plain_dict` | Passes through plain dict unchanged |
+| **5.1** | `test_read_object_valid` — Reads valid `.pkl` and returns loaded object |
+| **5.2** | `test_read_object_corrupted_file` — Handles corrupted pickle gracefully |
+| **5.3** | `test_read_object_invalid_path` — Non-existent path raises |
+| **5.4** | `test_assert_file_exists_valid` — No exception for existing file |
+| **5.5** | `test_assert_file_exists_missing` — Raises `AITextException` for missing file |
+| **5.6** | `test_log_file_size_valid` — Returns expected size for known file |
+| **5.7** | `test_log_file_size_missing` — Raises for missing file |
+| **5.8** | `test_to_dict_with_configbox` — Converts nested `ConfigBox` to plain dict |
+| **5.9** | `test_to_dict_with_plain_dict` — Passes through plain dict unchanged |
 
 ---
 
@@ -499,13 +466,13 @@ This plan covers the **backend** of AITextGuard \— the FastAPI application, pr
 
 **File**: `tests/test_api.py` (extend further)
 
-| Test | What it verifies |
+| Task | What it verifies |
 |---|---|
-| `test_predict_large_payload_near_limit` | Text at exactly 5000 chars accepted and processed |
-| `test_predict_special_characters` | Unicode, emoji, newlines handled |
-| `test_predict_redis_cache_expiry` | Verify `ex=600` is passed to `r.set` |
-| `test_predict_redis_cache_key_consistency` | Same text from different requests produces same key |
-| `test_app_startup_redis_fail` | When Redis unreachable, `app.r` is `None`, app still works |
+| **6.1** | `test_predict_large_payload_near_limit` — Text at exactly 5000 chars accepted and processed |
+| **6.2** | `test_predict_special_characters` — Unicode, emoji, newlines handled |
+| **6.3** | `test_predict_redis_cache_expiry` — Verify `ex=600` is passed to `r.set` |
+| **6.4** | `test_predict_redis_cache_key_consistency` — Same text from different requests produces same key |
+| **6.5** | `test_app_startup_redis_fail` — When Redis unreachable, `app.r` is `None`, app still works |
 
 ---
 
@@ -515,13 +482,13 @@ This plan covers the **backend** of AITextGuard \— the FastAPI application, pr
 
 **File**: `tests/test_ui.py` (create)
 
-| Test | What it verifies |
+| Task | What it verifies |
 |---|---|
-| `test_streamlit_missing_backend_url_raises` | Raises `ValueError` when env var not set |
-| `test_streamlit_backend_url_from_env` | Reads `BACKEND_URL` correctly |
-| `test_streamlit_page_config` | Page configured with correct title |
-| `test_streamlit_predict_success` | Mocks `requests.post` returning 200 with probability |
-| `test_streamlit_predict_failure` | Mocks `requests.post` returning non-200 |
+| **7.1** | `test_streamlit_missing_backend_url_raises` — Raises `ValueError` when env var not set |
+| **7.2** | `test_streamlit_backend_url_from_env` — Reads `BACKEND_URL` correctly |
+| **7.3** | `test_streamlit_page_config` — Page configured with correct title |
+| **7.4** | `test_streamlit_predict_success` — Mocks `requests.post` returning 200 with probability |
+| **7.5** | `test_streamlit_predict_failure` — Mocks `requests.post` returning non-200 |
 
 ---
 
@@ -563,6 +530,35 @@ Phase 6: Edge Cases           ─┤  (depends on Phase 1 + 3)
                                │
 Phase 7: Streamlit UI Tests   ─┘  (can be done in parallel with 6)
 ```
+
+### Running the Tests
+
+```bash
+# Run all tests
+pytest tests/ -v
+
+# Run specific test file
+pytest tests/test_validation.py -v
+
+# Run with coverage
+pytest tests/ -v --cov=src --cov=app --cov-report=term-missing
+```
+
+### Implementation Order (Recommended)
+
+1. **Phase 1 through Phase 7** in the order shown in **Recommended Execution Order**
+2. **Module tests** can follow this sequence when phases are complete:
+   - `tests/test_basic.py`
+   - `tests/test_config.py`
+   - `tests/test_validation.py`
+   - `tests/test_feature_engineering.py`
+   - `tests/test_preprocessing.py`
+   - `tests/test_model.py`
+   - `tests/test_pipeline.py`
+   - `tests/test_api.py`
+   - `tests/test_security.py`
+
+---
 
 ## Inconsistencies, Spelling Mistakes & Issues Found
 
