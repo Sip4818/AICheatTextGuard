@@ -28,7 +28,7 @@ dependencies = [
     { name = "xgboost-cpu" },
 ]
 
-[package.optional-dependencies]
+[package.dev-dependencies]
 backend = [
     { name = "fastapi" },
     { name = "prometheus-fastapi-instrumentator" },
@@ -56,35 +56,44 @@ ui = [
 [package.metadata]
 requires-dist = [
     { name = "asyncio", specifier = "==4.0.0" },
-    { name = "docker", marker = "extra == 'training'", specifier = "==7.1.0" },
     { name = "dvc-gs", specifier = "==3.0.2" },
-    { name = "fastapi", marker = "extra == 'backend'", specifier = "==0.124.4" },
     { name = "google-cloud-storage", specifier = "==3.6.0" },
     { name = "google-crc32c", specifier = "==1.5.0" },
-    { name = "httpx", marker = "extra == 'dev'" },
-    { name = "ipykernel", marker = "extra == 'dev'", specifier = "==7.1.0" },
-    { name = "mypy", marker = "extra == 'dev'", specifier = "==1.20.0" },
     { name = "nltk", specifier = "==3.9.2" },
-    { name = "optuna", marker = "extra == 'training'", specifier = "==4.6.0" },
-    { name = "optuna-integration", extras = ["mlflow"], marker = "extra == 'training'" },
     { name = "pandas", specifier = "==2.3.3" },
-    { name = "prometheus-fastapi-instrumentator", marker = "extra == 'backend'", specifier = "==7.1.0" },
     { name = "pydantic", specifier = "==2.12.4" },
-    { name = "pytest", marker = "extra == 'dev'", specifier = "==9.0.1" },
     { name = "python-box", specifier = "==7.3.2" },
     { name = "python-dotenv", specifier = "==1.0.1" },
     { name = "pyyaml", specifier = "==6.0.3" },
-    { name = "redis", marker = "extra == 'backend'", specifier = "==7.1.0" },
-    { name = "requests", marker = "extra == 'ui'", specifier = "==2.32.5" },
-    { name = "ruff", marker = "extra == 'dev'", specifier = "==0.15.14" },
     { name = "scikit-learn", specifier = "==1.7.2" },
     { name = "sentence-transformers", specifier = "==5.1.2" },
-    { name = "streamlit", marker = "extra == 'ui'", specifier = "==1.52.2" },
-    { name = "types-pyyaml", marker = "extra == 'dev'", specifier = "==6.0.12.20260518" },
-    { name = "uvicorn", marker = "extra == 'backend'", specifier = "==0.38.0" },
     { name = "xgboost-cpu", specifier = "==3.1.2" },
 ]
-provides-extras = ["backend", "training", "ui", "dev"]
+
+[package.metadata.requires-dev]
+backend = [
+    { name = "fastapi", specifier = "==0.124.4" },
+    { name = "prometheus-fastapi-instrumentator", specifier = "==7.1.0" },
+    { name = "redis", specifier = "==7.1.0" },
+    { name = "uvicorn", specifier = "==0.38.0" },
+]
+dev = [
+    { name = "httpx" },
+    { name = "ipykernel", specifier = "==7.1.0" },
+    { name = "mypy", specifier = "==1.20.0" },
+    { name = "pytest", specifier = "==9.0.1" },
+    { name = "ruff", specifier = "==0.15.14" },
+    { name = "types-pyyaml", specifier = "==6.0.12.20260518" },
+]
+training = [
+    { name = "docker", specifier = "==7.1.0" },
+    { name = "optuna", specifier = "==4.6.0" },
+    { name = "optuna-integration", extras = ["mlflow"] },
+]
+ui = [
+    { name = "requests", specifier = "==2.32.5" },
+    { name = "streamlit", specifier = "==1.52.2" },
+]
 
 [[package]]
 name = "aiohappyeyeballs"
