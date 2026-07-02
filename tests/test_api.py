@@ -65,7 +65,9 @@ def test_predict_redis_cache_miss():
     mock_redis.get = AsyncMock(return_value=None)
 
     with patch("app.r", mock_redis):
-        with patch("app.predictor.predict", return_value=np.array([[0.1, 0.9]])) as mock_predict:
+        with patch(
+            "app.predictor.predict", return_value=np.array([[0.1, 0.9]])
+        ) as mock_predict:
             response = client.post("/predict", json={"text": valid_text})
 
     assert response.status_code == 200
@@ -75,7 +77,9 @@ def test_predict_redis_cache_miss():
 
 def test_predict_redis_not_available():
     with patch("app.r", None):
-        with patch("app.predictor.predict", return_value=np.array([[0.2, 0.8]])) as mock_predict:
+        with patch(
+            "app.predictor.predict", return_value=np.array([[0.2, 0.8]])
+        ) as mock_predict:
             response = client.post("/predict", json={"text": valid_text})
 
     assert response.status_code == 200
@@ -88,7 +92,9 @@ def test_predict_redis_get_error():
     mock_redis.get = AsyncMock(side_effect=redis.exceptions.RedisError)
 
     with patch("app.r", mock_redis):
-        with patch("app.predictor.predict", return_value=np.array([[0.3, 0.7]])) as mock_predict:
+        with patch(
+            "app.predictor.predict", return_value=np.array([[0.3, 0.7]])
+        ) as mock_predict:
             response = client.post("/predict", json={"text": valid_text})
 
     assert response.status_code == 200
@@ -102,7 +108,9 @@ def test_predict_redis_set_error():
     mock_redis.set = MagicMock(side_effect=redis.exceptions.RedisError)
 
     with patch("app.r", mock_redis):
-        with patch("app.predictor.predict", return_value=np.array([[0.4, 0.6]])) as mock_predict:
+        with patch(
+            "app.predictor.predict", return_value=np.array([[0.4, 0.6]])
+        ) as mock_predict:
             response = client.post("/predict", json={"text": valid_text})
 
     assert response.status_code == 200
@@ -156,7 +164,9 @@ def test_predict_response_structure():
 def test_predict_probability_range():
     for prob_val in [0.0, 0.5, 1.0]:
         with patch("app.r", None):
-            with patch("app.predictor.predict", return_value=np.array([[0.0, prob_val]])):
+            with patch(
+                "app.predictor.predict", return_value=np.array([[0.0, prob_val]])
+            ):
                 response = client.post("/predict", json={"text": valid_text})
 
         assert response.status_code == 200
