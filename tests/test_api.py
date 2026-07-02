@@ -109,3 +109,13 @@ def test_predict_redis_set_error():
     assert response.json() == {"probability": 0.6}
     mock_predict.assert_called_once()
     mock_redis.set.assert_called_once()
+
+
+def test_predict_invalid_payload_missing_text():
+    response = client.post("/predict", json={})
+    assert response.status_code == 422
+
+
+def test_predict_invalid_payload_non_string():
+    response = client.post("/predict", json={"text": 123})
+    assert response.status_code == 422
