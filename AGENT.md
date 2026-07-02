@@ -56,7 +56,7 @@ Run tests:
 pytest
 ```
 
-**Current status of project**: The current test coverage is minimal. Most test files (like `tests/test_basic.py`, `tests/test_security.py`, etc.) are empty placeholder files. We need to implement all the test cases to ensure reliability and correctness of the pipeline and application components. Dependencies are managed via `pyproject.toml` + `uv` lockfile.
+**Current status of project**: Test coverage is being built out. `tests/test_basic.py` (Utils & Exceptions — Phase 1) is fully implemented with 45 tests covering all 18 tasks. `tests/test_security.py` and others are still empty placeholders. Dependencies are managed via `pyproject.toml` + `uv` lockfile.
 
 
 ## Key Files And Directories
@@ -139,6 +139,7 @@ Do not manually edit generated artifacts unless the user explicitly asks. Prefer
 - Added detailed phased plan for backend tests under `## Plan: Backend Tests (Phased)`.
 - Added commit message convention: include `[AI assistance]` for AI-assisted commits.
 - Migrated dependency management from `requirements.txt`/`pip` to `pyproject.toml` + `uv` lockfile. Updated `Dockerfile`s, CI workflow, and docs.
+- **Phase 1 complete**: Implemented all 18 tasks (45 tests) in `tests/test_basic.py` covering utils, exceptions, GCS mocks, file I/O, YAML, params, and logger.
 
 ## Plan: Migrate to `uv`
 
@@ -548,7 +549,7 @@ pytest tests/ -v --cov=src --cov=app --cov-report=term-missing
 
 1. **Phase 1 through Phase 7** in the order shown in **Recommended Execution Order**
 2. **Module tests** can follow this sequence when phases are complete:
-   - `tests/test_basic.py`
+   - `tests/test_basic.py` ✅ (Phase 1 complete — 45 tests)
    - `tests/test_config.py`
    - `tests/test_validation.py`
    - `tests/test_feature_engineering.py`
@@ -605,7 +606,7 @@ pytest tests/ -v --cov=src --cov=app --cov-report=term-missing
 | # | File | Issue |
 |---|------|-------|
 | 24 | `src/tuning/_utils.py` | Contains 5 functions (`set_seed`, `save_study_best_params`, `save_study`, `print_study_results`, `namespace_params`) that are never imported or used anywhere in the project |
-| 25 | `tests/test_basic.py` | Empty placeholder file |
+| 25 | `tests/test_basic.py` | ~~Empty placeholder file~~ — **Completed** (45 tests covering all 18 tasks) |
 | 26 | `tests/test_feature_engineering.py` | Empty placeholder file |
 | 27 | `tests/test_model.py` | Empty placeholder file |
 | 28 | `tests/test_pipeline.py` | Empty placeholder file |
