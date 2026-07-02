@@ -119,3 +119,12 @@ def test_predict_invalid_payload_missing_text():
 def test_predict_invalid_payload_non_string():
     response = client.post("/predict", json={"text": 123})
     assert response.status_code == 422
+
+
+def test_predict_predictor_raises():
+    error_client = TestClient(app, raise_server_exceptions=False)
+    with patch("app.r", None):
+        with patch("app.predictor.predict", side_effect=ValueError("model failed")):
+            response = error_client.post("/predict", json={"text": valid_text})
+
+    assert response.status_code == 500
