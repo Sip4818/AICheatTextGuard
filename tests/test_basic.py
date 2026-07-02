@@ -1,5 +1,6 @@
 import pytest
-from src.utils.common import assert_file_exists, is_yaml_content_empty
+from box import ConfigBox
+from src.utils.common import assert_file_exists, is_yaml_content_empty, read_yaml
 from src.utils.exception import AITextException
 
 
@@ -37,3 +38,38 @@ def test_is_yaml_content_empty_list(tmp_path):
     f = tmp_path / "list.yaml"
     f.write_text("- item1\n- item2")
     assert is_yaml_content_empty(str(f)) is False
+
+
+def test_read_yaml_valid(tmp_path):
+    f = tmp_path / "valid.yaml"
+    f.write_text("key: value")
+    result = read_yaml(str(f))
+    assert result == {"key": "value"}
+    assert isinstance(result, ConfigBox)
+
+
+def test_read_yaml_missing_file(tmp_path):
+    missing = tmp_path / "nope.yaml"
+    with pytest.raises(AITextException, match="does not exist"):
+        read_yaml(str(missing))
+
+
+def test_read_yaml_empty_file(tmp_path):
+    f = tmp_path / "empty.yaml"
+    f.write_text("")
+    with pytest.raises(AITextException, match="empty"):
+        read_yaml(str(f))
+
+
+def test_read_yaml_invalid_structure(tmp_path):
+    f = tmp_path / "list.yaml"
+    f.write_text("- item1\n- item2")
+    with pytest.raises(AITextException, match="Must be a dictionary"):
+        read_yaml(str(f))
+
+
+def test_read_yaml_syntax_error(tmp_path):
+    f = tmp_path / "bad.yaml"
+    f.write_text("key: : value")
+    with pytest.raises(AITextException):
+        read_yaml(str(f))
