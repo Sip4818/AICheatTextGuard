@@ -57,3 +57,16 @@ def test_predict_redis_cache_hit():
     assert response.status_code == 200
     assert response.json() == cached_response
     mock_predict.assert_not_called()
+
+
+def test_predict_redis_cache_miss():
+    mock_redis = MagicMock()
+    mock_redis.get = AsyncMock(return_value=None)
+
+    with patch("app.r", mock_redis):
+        with patch("app.predictor.predict", return_value=np.array([[0.1, 0.9]])) as mock_predict:
+            response = client.post("/predict", json={"text": valid_text})
+
+    assert response.status_code == 200
+    assert response.json() == {"probability": 0.9}
+    mock_predict.assert_called_once()
