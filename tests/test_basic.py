@@ -1,6 +1,7 @@
 import os
 import pytest
 import yaml
+import joblib
 import numpy as np
 import pandas as pd
 from unittest.mock import MagicMock, patch
@@ -195,3 +196,104 @@ def test_download_from_gcs_blob_not_found(tmp_path):
     with patch("src.utils.common.storage.Client", return_value=mock_client):
         with pytest.raises(AITextException, match="does not exist in bucket"):
             download_from_gcs("bucket", "src/path.txt", str(dest))
+
+
+def test_read_csv_file_valid(tmp_path):
+    f = tmp_path / "data.csv"
+    pd.DataFrame({"a": [1, 2], "b": [3, 4]}).to_csv(f, index=False)
+    result = read_csv_file(str(f))
+    assert list(result.columns) == ["a", "b"]
+    assert len(result) == 2
+
+
+def test_read_csv_file_non_csv_path(tmp_path):
+    f = tmp_path / "data.txt"
+    with pytest.raises(AITextException, match="Not a CSV file"):
+        read_csv_file(str(f))
+
+
+def test_read_csv_file_missing(tmp_path):
+    missing = tmp_path / "nope.csv"
+    with pytest.raises(AITextException):
+        read_csv_file(str(missing))
+
+
+def test_save_csv_saves_correctly(tmp_path):
+    f = tmp_path / "out.csv"
+    df = pd.DataFrame({"x": [1, 2], "y": [3, 4]})
+    save_csv(df, str(f))
+    result = pd.read_csv(f)
+    assert result.equals(df)
+
+
+def test_save_csv_creates_parent_dirs(tmp_path):
+    f = tmp_path / "deep" / "nested" / "out.csv"
+    df = pd.DataFrame({"a": [1]})
+    save_csv(df, str(f))
+    assert f.exists()
+
+
+def test_read_object_valid(tmp_path):
+    f = tmp_path / "model.pkl"
+    joblib.dump({"key": "val"}, f)
+    result = read_object(str(f))
+    assert result == {"key": "val"}
+
+
+def test_read_object_missing(tmp_path):
+    missing = tmp_path / "nope.pkl"
+    with pytest.raises(AITextException, match="Model does not exist"):
+        read_object(str(missing))
+
+
+def test_save_object_saves_correctly(tmp_path):
+    f = tmp_path / "model.pkl"
+    save_object([1, 2, 3], str(f))
+    result = joblib.load(f)
+    assert result == [1, 2, 3]
+
+
+def test_save_object_creates_parent_dirs(tmp_path):
+    f = tmp_path / "deep" / "nested" / "model.pkl"
+    save_object("data", str(f))
+    assert f.exists()
+
+
+def test_log_file_size_valid(tmp_path):
+    f = tmp_path / "test.txt"
+    f.write_text("hello world")
+    log_file_size(str(f))
+
+
+def test_log_file_size_missing(tmp_path):
+    missing = tmp_path / "nope.txt"
+    with pytest.raises(AITextException):
+        log_file_size(str(missing))
+
+
+def test_read_numpy_valid(tmp_path):
+    f = tmp_path / "arr.npy"
+    arr = np.array([1, 2, 3])
+    np.save(f, arr)
+    result = read_numpy(str(f))
+    np.testing.assert_array_equal(result, arr)
+
+
+def test_read_numpy_non_npy_path(tmp_path):
+    f = tmp_path / "arr.txt"
+    with pytest.raises(AITextException, match="Not a npy file"):
+        read_numpy(str(f))
+
+
+def test_save_numpy_saves_correctly(tmp_path):
+    f = tmp_path / "arr.npy"
+    arr = np.array([1, 2, 3])
+    save_numpy(arr, str(f))
+    result = np.load(f)
+    np.testing.assert_array_equal(result, arr)
+
+
+def test_save_numpy_creates_parent_dirs(tmp_path):
+    f = tmp_path / "deep" / "nested" / "arr.npy"
+    save_numpy(np.array([1]), str(f))
+    assert f.exists()
