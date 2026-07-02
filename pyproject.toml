@@ -19,8 +19,8 @@ dependencies = [
     "asyncio==4.0.0",
 ]
 
-[tool.uv]
-dev-dependencies = [
+[dependency-groups]
+dev = [
     "pytest==9.0.1",
     "ruff==0.15.14",
     "mypy==1.20.0",
@@ -29,32 +29,23 @@ dev-dependencies = [
     "ipykernel==7.1.0",
 ]
 
-[[tool.uv.group]]
-name = "backend"
-include-dependencies = false
+backend = [
+    "fastapi==0.124.4",
+    "uvicorn==0.38.0",
+    "redis==7.1.0",
+    "prometheus-fastapi-instrumentator==7.1.0",
+]
 
-[tool.uv.group.backend.dependencies]
-fastapi = "==0.124.4"
-uvicorn = "==0.38.0"
-redis = "==7.1.0"
-prometheus_fastapi_instrumentator = "==7.1.0"
+training = [
+    "optuna==4.6.0",
+    "optuna-integration[mlflow]",
+    "docker==7.1.0",
+]
 
-[[tool.uv.group]]
-name = "training"
-include-dependencies = false
-
-[tool.uv.group.training]
-optuna = "==4.6.0"
-optuna-integration = { extras = ["mlflow"], version = "==4.6.0" }
-docker = "==7.1.0"
-
-[[tool.uv.group]]
-name = "ui"
-include-dependencies = false
-
-[tool.uv.group.ui]
-requests = "==2.32.5"
-streamlit = "==1.52.2"
+ui = [
+    "requests==2.32.5",
+    "streamlit==1.52.2",
+]
 
 [[tool.uv.index]]
 name = "pytorch-cpu"
