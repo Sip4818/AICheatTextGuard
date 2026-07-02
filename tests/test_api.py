@@ -1,5 +1,6 @@
+import json
 from fastapi.testclient import TestClient
-from unittest.mock import patch
+from unittest.mock import AsyncMock, MagicMock, patch
 import numpy as np
 
 # Patch PredictionPipeline.__init__ to prevent it from loading the model file during import
@@ -42,3 +43,17 @@ def test_predict_text_too_long():
     assert response.status_code == 422
     assert "detail" in response.json()
     assert response.json()["detail"][0]["type"] == "string_too_long"
+
+
+def test_predict_redis_cache_hit():
+    cached_response = {"probability": 0.85}
+    mock_redis = MagicMock()
+    mock_redis.get = AsyncMock(return_value=json.dumps(cached_response))
+
+    with patch("app.r", mock_redis):
+        with patch("app.predictor.predict") as mock_predict:
+            response = client.post("/predict", json={"text": valid_text})
+
+    assert response.status_code == 200
+    assert response.json() == cached_response
+    mock_predict.assert_not_called()
