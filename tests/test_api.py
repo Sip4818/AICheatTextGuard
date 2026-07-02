@@ -1,4 +1,5 @@
 import json
+import redis
 from fastapi.testclient import TestClient
 from unittest.mock import AsyncMock, MagicMock, patch
 import numpy as np
@@ -79,4 +80,17 @@ def test_predict_redis_not_available():
 
     assert response.status_code == 200
     assert response.json() == {"probability": 0.8}
+    mock_predict.assert_called_once()
+
+
+def test_predict_redis_get_error():
+    mock_redis = MagicMock()
+    mock_redis.get = AsyncMock(side_effect=redis.exceptions.RedisError)
+
+    with patch("app.r", mock_redis):
+        with patch("app.predictor.predict", return_value=np.array([[0.3, 0.7]])) as mock_predict:
+            response = client.post("/predict", json={"text": valid_text})
+
+    assert response.status_code == 200
+    assert response.json() == {"probability": 0.7}
     mock_predict.assert_called_once()
