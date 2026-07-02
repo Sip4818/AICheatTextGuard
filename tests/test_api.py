@@ -141,3 +141,25 @@ def test_predict_cache_key_different_inputs():
     short_text = "A" * 250
     req2 = PredictRequest(text=short_text)
     assert req1.cache_key() != req2.cache_key()
+
+
+def test_predict_response_structure():
+    with patch("app.r", None):
+        with patch("app.predictor.predict", return_value=np.array([[0.2, 0.8]])):
+            response = client.post("/predict", json={"text": valid_text})
+
+    assert response.status_code == 200
+    assert list(response.json().keys()) == ["probability"]
+    assert isinstance(response.json()["probability"], float)
+
+
+def test_predict_probability_range():
+    for prob_val in [0.0, 0.5, 1.0]:
+        with patch("app.r", None):
+            with patch("app.predictor.predict", return_value=np.array([[0.0, prob_val]])):
+                response = client.post("/predict", json={"text": valid_text})
+
+        assert response.status_code == 200
+        prob = response.json()["probability"]
+        assert 0.0 <= prob <= 1.0
+        assert prob == prob_val
