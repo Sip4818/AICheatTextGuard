@@ -121,6 +121,16 @@ Do not manually edit generated artifacts unless the user explicitly asks. Prefer
 - Before pushing any changes, you MUST run `bash check.sh` (which runs ruff format, ruff lint, mypy, and pytest). This is the same set of checks that run in CI.
 - If a commit is authored or assisted by AI, include `[AI assistance]` in the commit message (e.g., `feat: implement Redis caching tests [AI assistance]`).
 
+## Rules
+
+- Keep docs in sync with code changes whenever behavior, setup, or commands change.
+- If you fix or change functionality, also update the matching README/AGENT.md/comment/config examples.
+- When replacing or removing legacy setup files, migration must be complete in config, CI, Docker, and docs before committing.
+- Preserve deterministic lockfiles and reproducible environments when changing dependency management.
+- Prefer small focused commits with clear intent; follow repo commit conventions.
+- Run local checks before pushing, including the repo's standard lint/type/test/boot checks.
+- Do not leave developer-only artifacts or secrets instructions that conflict with production builds.
+
 <!-- Test comment for permission validation -->
 
 ## Agent Changelog
@@ -168,24 +178,13 @@ uv lock
 ```
 
 ### Status
-- [ ] Install `uv` and verify
-- [ ] Create/replace dependency definition (e.g., `pyproject.toml`)
-- [ ] Generate `uv.lock`
-- [ ] Update CI/CD workflow
-- [ ] Update Dockerfiles
-- [ ] Update docs and commands
-- [ ] Full validation (dvc repro, pytest, ruff, mypy)
-
-
-
-### Status
-[x] Install `uv` and verify
-[x] Create/replace dependency definition (e.g., `pyproject.toml`)
-[x] Generate `uv.lock`
-[x] Update CI/CD workflow
-[x] Update Dockerfiles
-[x] Update docs and commands
-[ ] Full validation (dvc repro, pytest, ruff, mypy)
+- [x] Install `uv` and verify
+- [x] Create/replace dependency definition (e.g., `pyproject.toml`)
+- [x] Generate `uv.lock`
+- [x] Update CI/CD workflow
+- [x] Update Dockerfiles
+- [x] Update docs and commands
+- [x] Full validation (dvc repro, pytest, ruff, mypy)
 
 ## Plan: Implement Test Cases for the Entire Project
 
