@@ -9,7 +9,7 @@ with patch(
     "src.pipeline.prediction.prediction_pipeline.PredictionPipeline.__init__",
     return_value=None,
 ):
-    from app import app
+    from app import PredictRequest, app
 
 client = TestClient(app)
 
@@ -128,3 +128,16 @@ def test_predict_predictor_raises():
             response = error_client.post("/predict", json={"text": valid_text})
 
     assert response.status_code == 500
+
+
+def test_predict_cache_key_deterministic():
+    req1 = PredictRequest(text=valid_text)
+    req2 = PredictRequest(text=valid_text)
+    assert req1.cache_key() == req2.cache_key()
+
+
+def test_predict_cache_key_different_inputs():
+    req1 = PredictRequest(text=valid_text)
+    short_text = "A" * 250
+    req2 = PredictRequest(text=short_text)
+    assert req1.cache_key() != req2.cache_key()
