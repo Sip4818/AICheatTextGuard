@@ -70,3 +70,13 @@ def test_predict_redis_cache_miss():
     assert response.status_code == 200
     assert response.json() == {"probability": 0.9}
     mock_predict.assert_called_once()
+
+
+def test_predict_redis_not_available():
+    with patch("app.r", None):
+        with patch("app.predictor.predict", return_value=np.array([[0.2, 0.8]])) as mock_predict:
+            response = client.post("/predict", json={"text": valid_text})
+
+    assert response.status_code == 200
+    assert response.json() == {"probability": 0.8}
+    mock_predict.assert_called_once()
