@@ -94,3 +94,18 @@ def test_predict_redis_get_error():
     assert response.status_code == 200
     assert response.json() == {"probability": 0.7}
     mock_predict.assert_called_once()
+
+
+def test_predict_redis_set_error():
+    mock_redis = MagicMock()
+    mock_redis.get = AsyncMock(return_value=None)
+    mock_redis.set = MagicMock(side_effect=redis.exceptions.RedisError)
+
+    with patch("app.r", mock_redis):
+        with patch("app.predictor.predict", return_value=np.array([[0.4, 0.6]])) as mock_predict:
+            response = client.post("/predict", json={"text": valid_text})
+
+    assert response.status_code == 200
+    assert response.json() == {"probability": 0.6}
+    mock_predict.assert_called_once()
+    mock_redis.set.assert_called_once()
