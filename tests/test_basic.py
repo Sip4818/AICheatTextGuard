@@ -1,3 +1,4 @@
+import logging
 import os
 import pytest
 import yaml
@@ -297,3 +298,59 @@ def test_save_numpy_creates_parent_dirs(tmp_path):
     f = tmp_path / "deep" / "nested" / "arr.npy"
     save_numpy(np.array([1]), str(f))
     assert f.exists()
+
+
+def test_extract_params_basic():
+    source = {"a": 1, "b": 2.5, "c": "hello", "d": True}
+    result = extract_params(source, ["a", "b", "c", "d"])
+    assert result == {"a": 1, "b": 2.5, "c": "hello", "d": True}
+
+
+def test_extract_params_non_primitive():
+    source = {"x": 10, "y": np.array(3.14)}
+    result = extract_params(source, ["x", "y"])
+    assert result["x"] == 10
+    assert isinstance(result["y"], float)
+    assert result["y"] == 3.14
+
+
+def test_to_dict_nested_configbox():
+    cb = ConfigBox({"a": ConfigBox({"b": 1})})
+    result = to_dict(cb)
+    assert result == {"a": {"b": 1}}
+    assert type(result["a"]) is dict
+
+
+def test_to_dict_plain_dict():
+    result = to_dict({"x": [1, 2]})
+    assert result == {"x": [1, 2]}
+
+
+def test_to_dict_list():
+    result = to_dict([{"a": 1}, {"b": 2}])
+    assert result == [{"a": 1}, {"b": 2}]
+
+
+def test_to_dict_primitive():
+    assert to_dict(42) == 42
+    assert to_dict("hello") == "hello"
+
+
+def test_aitexception_without_traceback():
+    exc = AITextException("test error")
+    assert "test error" in str(exc)
+    assert "test_basic.py" in str(exc)
+
+
+def test_aitexception_str_format():
+    exc = AITextException("custom message")
+    msg = str(exc)
+    assert msg.startswith("custom message (File:")
+    assert "Line:" in msg
+    assert msg.endswith(")")
+
+
+def test_logger_smoke():
+    assert logger.name == "aitextguard"
+    assert logger.level <= logging.INFO
+    assert len(logger.handlers) >= 2
