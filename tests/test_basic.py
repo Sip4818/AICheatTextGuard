@@ -1,6 +1,7 @@
 import pytest
+import yaml
 from box import ConfigBox
-from src.utils.common import assert_file_exists, is_yaml_content_empty, read_yaml
+from src.utils.common import assert_file_exists, is_yaml_content_empty, read_yaml, write_yaml
 from src.utils.exception import AITextException
 
 
@@ -73,3 +74,20 @@ def test_read_yaml_syntax_error(tmp_path):
     f.write_text("key: : value")
     with pytest.raises(AITextException):
         read_yaml(str(f))
+
+
+def test_write_yaml_writes_correct_content(tmp_path):
+    f = tmp_path / "out.yaml"
+    data = {"a": 1, "b": [2, 3]}
+    write_yaml(data, str(f))
+    with open(f) as fh:
+        result = yaml.safe_load(fh)
+    assert result == data
+
+
+def test_write_yaml_creates_parent_dirs(tmp_path):
+    f = tmp_path / "deep" / "nested" / "out.yaml"
+    write_yaml({"key": "val"}, str(f))
+    assert f.exists()
+    with open(f) as fh:
+        assert yaml.safe_load(fh) == {"key": "val"}
