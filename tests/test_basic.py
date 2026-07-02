@@ -1,7 +1,7 @@
 import pytest
 import yaml
 from box import ConfigBox
-from src.utils.common import assert_file_exists, is_yaml_content_empty, read_yaml, write_yaml
+from src.utils.common import assert_file_exists, create_dir, is_yaml_content_empty, read_yaml, write_yaml
 from src.utils.exception import AITextException
 
 
@@ -91,3 +91,17 @@ def test_write_yaml_creates_parent_dirs(tmp_path):
     assert f.exists()
     with open(f) as fh:
         assert yaml.safe_load(fh) == {"key": "val"}
+
+
+def test_create_dir_creates_directory(tmp_path):
+    d = tmp_path / "new_dir"
+    assert not d.exists()
+    create_dir(str(d), "test")
+    assert d.is_dir()
+
+
+def test_create_dir_handles_existing(tmp_path):
+    d = tmp_path / "existing"
+    d.mkdir()
+    create_dir(str(d), "test")
+    assert d.is_dir()
