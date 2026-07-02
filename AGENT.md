@@ -56,7 +56,7 @@ Run tests:
 pytest
 ```
 
-**Current status of project**: Test coverage is being built out. `tests/test_basic.py` (Utils & Exceptions — Phase 1) is fully implemented with 45 tests covering all 18 tasks. `tests/test_security.py` and others are still empty placeholders. Dependencies are managed via `pyproject.toml` + `uv` lockfile.
+**Current status of project**: Test coverage is being built out. `tests/test_basic.py` (Utils & Exceptions — Phase 1) is fully implemented with 45 tests covering all 18 tasks. `tests/test_pipeline.py` (Prediction Pipeline — Phase 2) is fully implemented with 5 tests covering all 5 tasks. `tests/test_security.py` and others are still empty placeholders. Dependencies are managed via `pyproject.toml` + `uv` lockfile.
 
 
 ## Key Files And Directories
@@ -140,6 +140,7 @@ Do not manually edit generated artifacts unless the user explicitly asks. Prefer
 - Added commit message convention: include `[AI assistance]` for AI-assisted commits.
 - Migrated dependency management from `requirements.txt`/`pip` to `pyproject.toml` + `uv` lockfile. Updated `Dockerfile`s, CI workflow, and docs.
 - **Phase 1 complete**: Implemented all 18 tasks (45 tests) in `tests/test_basic.py` covering utils, exceptions, GCS mocks, file I/O, YAML, params, and logger.
+- **Phase 2 complete**: Implemented all 5 tasks (5 tests) in `tests/test_pipeline.py` covering prediction pipeline init, missing file, predict, empty DataFrame, and model failure propagation.
 
 ## Plan: Migrate to `uv`
 
@@ -372,11 +373,11 @@ This plan covers the **backend** of AITextGuard \— the FastAPI application, pr
 
 ---
 
-### Phase 2: Prediction Pipeline Tests
+### Phase 2: Prediction Pipeline Tests ✅
 
 **Goal**: Test the `PredictionPipeline` class that sits behind the API endpoint.
 
-**File**: `tests/test_pipeline.py` (implement — currently empty placeholder)
+**File**: `tests/test_pipeline.py` (implemented ✅)
 
 | Task | What it verifies |
 |---|---|
@@ -555,7 +556,7 @@ pytest tests/ -v --cov=src --cov=app --cov-report=term-missing
    - `tests/test_feature_engineering.py`
    - `tests/test_preprocessing.py`
    - `tests/test_model.py`
-   - `tests/test_pipeline.py`
+   - `tests/test_pipeline.py` ✅ (Phase 2 complete)
    - `tests/test_api.py`
    - `tests/test_security.py`
 
@@ -609,7 +610,7 @@ pytest tests/ -v --cov=src --cov=app --cov-report=term-missing
 | 25 | `tests/test_basic.py` | ~~Empty placeholder file~~ — **Completed** (45 tests covering all 18 tasks) |
 | 26 | `tests/test_feature_engineering.py` | Empty placeholder file |
 | 27 | `tests/test_model.py` | Empty placeholder file |
-| 28 | `tests/test_pipeline.py` | Empty placeholder file |
+| 28 | `tests/test_pipeline.py` | ~~Empty placeholder file~~ — **Completed** (5 tests covering all 5 Phase 2 tasks) |
 | 29 | `tests/test_preprocessing.py` | Empty placeholder file |
 | 30 | `tests/test_security.py` | Empty placeholder file |
 | 31 | `tests/test_validation.py` | Empty placeholder file |
