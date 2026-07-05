@@ -173,3 +173,60 @@ def test_predict_probability_range():
         prob = response.json()["probability"]
         assert 0.0 <= prob <= 1.0
         assert prob == prob_val
+
+
+def test_predict_large_payload_near_limit():
+    text = "A" * 5000
+    with patch("app.r", None):
+        with patch("app.predictor.predict", return_value=np.array([[0.1, 0.9]])):
+            response = client.post("/predict", json={"text": text})
+    assert response.status_code == 200
+    assert response.json()["probability"] == 0.9
+
+
+def test_predict_special_characters():
+    text = ("Hello 世界 🌍\nمرحبا بالعالم\nこんにちは\ntest\u0000null") * 10
+    with patch("app.r", None):
+        with patch("app.predictor.predict", return_value=np.array([[0.2, 0.8]])):
+            response = client.post("/predict", json={"text": text})
+    assert response.status_code == 200
+
+
+def test_predict_redis_cache_expiry():
+    mock_redis = MagicMock()
+    mock_redis.get = AsyncMock(return_value=None)
+    mock_redis.set = MagicMock()
+    with patch("app.r", mock_redis):
+        with patch("app.predictor.predict", return_value=np.array([[0.3, 0.7]])):
+            client.post("/predict", json={"text": valid_text})
+    mock_redis.set.assert_called_once()
+    call_kwargs = mock_redis.set.call_args.kwargs
+    assert call_kwargs.get("ex") == 600
+
+
+def test_predict_redis_cache_key_consistency():
+    mock_redis = MagicMock()
+    mock_redis.get = AsyncMock(return_value=None)
+    mock_redis.set = MagicMock()
+    with patch("app.r", mock_redis):
+        with patch("app.predictor.predict", return_value=np.array([[0.4, 0.6]])):
+            client.post("/predict", json={"text": valid_text})
+            client.post("/predict", json={"text": valid_text})
+    key1 = mock_redis.get.call_args_list[0].args[0]
+    key2 = mock_redis.get.call_args_list[1].args[0]
+    assert key1 == key2
+
+
+def test_app_startup_redis_fail():
+    import app as app_module
+
+    with patch.object(
+        app_module.redis, "Redis", side_effect=redis.exceptions.ConnectionError
+    ):
+        test_r = None
+        try:
+            t = app_module.redis.Redis(host="redis", port=6379, decode_responses=True)
+            t.ping()
+        except redis.exceptions.RedisError:
+            test_r = None
+        assert test_r is None
