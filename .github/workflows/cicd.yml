@@ -36,7 +36,7 @@ jobs:
         python-version: '3.11.15'
 
     - name: Install dependencies
-      run: uv sync --group dev --group backend
+      run: uv sync --group dev --group backend --group training --grouped ui
 
     - name: Check formatting
       run: uv run ruff format --check .
