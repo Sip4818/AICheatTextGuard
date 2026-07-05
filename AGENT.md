@@ -56,7 +56,7 @@ Run tests:
 pytest
 ```
 
-**Current status of project**: Test coverage is being built out. `tests/test_basic.py` (Utils & Exceptions — Phase 1) is fully implemented with 45 tests covering all 18 tasks. `tests/test_pipeline.py` (Prediction Pipeline — Phase 2) is fully implemented with 5 tests covering all 5 tasks. `tests/test_security.py` and others are still empty placeholders. Dependencies are managed via `pyproject.toml` + `uv` lockfile.
+**Current status of project**: All 7 backend test phases are complete (**100 tests, all passing**). `tests/test_basic.py` (Utils & Exceptions — 45 tests) ✅, `tests/test_pipeline.py` (Prediction Pipeline — 5 tests) ✅, `tests/test_api.py` (Core API + Edge Cases — 20 tests) ✅, `tests/test_security.py` (Security & Input Validation — 10 tests) ✅, `tests/test_ui.py` (Streamlit UI — 5 tests) ✅, `tests/conftest.py` (shared fixtures) ✅. Module tests (`test_feature_engineering.py`, `test_preprocessing.py`, `test_validation.py`, `test_model.py`) are still empty placeholders. Dependencies are managed via `pyproject.toml` + `uv` lockfile.
 
 
 ## Key Files And Directories
@@ -141,6 +141,10 @@ Do not manually edit generated artifacts unless the user explicitly asks. Prefer
 - Migrated dependency management from `requirements.txt`/`pip` to `pyproject.toml` + `uv` lockfile. Updated `Dockerfile`s, CI workflow, and docs.
 - **Phase 1 complete**: Implemented all 18 tasks (45 tests) in `tests/test_basic.py` covering utils, exceptions, GCS mocks, file I/O, YAML, params, and logger.
 - **Phase 2 complete**: Implemented all 5 tasks (5 tests) in `tests/test_pipeline.py` covering prediction pipeline init, missing file, predict, empty DataFrame, and model failure propagation.
+- **Phase 1 (conftest) complete**: Created `tests/conftest.py` with 7 shared fixtures (`valid_text`, `mock_predictor`, `mock_redis_available`, `mock_redis_unavailable`, `client`, `sample_df`, `mock_model_object`).
+- **Phase 4 complete**: Implemented all 10 tasks (10 tests) in `tests/test_security.py` covering Pydantic validation edge cases, cache key format, and Streamlit env-var handling.
+- **Phase 3+6 complete**: Extended `tests/test_api.py` from 3 to 20 tests covering Redis caching scenarios, invalid payloads, predictor failures, cache key determinism, response structure, probability range, large payloads, special characters, cache expiry, cache key consistency, and startup Redis failure.
+- **Phase 7 complete**: Created `tests/test_ui.py` with 5 tests covering Streamlit env-var validation, page config, predict success, and predict failure.
 
 ## Plan: Migrate to `uv`
 
@@ -548,17 +552,19 @@ pytest tests/ -v --cov=src --cov=app --cov-report=term-missing
 
 ### Implementation Order (Recommended)
 
-1. **Phase 1 through Phase 7** in the order shown in **Recommended Execution Order**
+1. **Phase 1 through Phase 7** complete ✅
 2. **Module tests** can follow this sequence when phases are complete:
-   - `tests/test_basic.py` ✅ (Phase 1 complete — 45 tests)
+   - `tests/test_basic.py` ✅ (45 tests)
    - `tests/test_config.py`
    - `tests/test_validation.py`
    - `tests/test_feature_engineering.py`
    - `tests/test_preprocessing.py`
    - `tests/test_model.py`
-   - `tests/test_pipeline.py` ✅ (Phase 2 complete)
-   - `tests/test_api.py`
-   - `tests/test_security.py`
+   - `tests/test_pipeline.py` ✅ (5 tests)
+   - `tests/test_api.py` ✅ (20 tests)
+   - `tests/test_security.py` ✅ (10 tests)
+   - `tests/test_ui.py` ✅ (5 tests)
+   - `tests/conftest.py` ✅ (7 shared fixtures)
 
 ---
 
@@ -612,32 +618,35 @@ pytest tests/ -v --cov=src --cov=app --cov-report=term-missing
 | 27 | `tests/test_model.py` | Empty placeholder file |
 | 28 | `tests/test_pipeline.py` | ~~Empty placeholder file~~ — **Completed** (5 tests covering all 5 Phase 2 tasks) |
 | 29 | `tests/test_preprocessing.py` | Empty placeholder file |
-| 30 | `tests/test_security.py` | Empty placeholder file |
+| 30 | `tests/test_security.py` | ~~Empty placeholder file~~ — **Completed** (10 tests covering 10 Phase 4 tasks) |
 | 31 | `tests/test_validation.py` | Empty placeholder file |
+| 32 | `tests/test_api.py` | ~~Empty placeholder file~~ — **Completed** (20 tests covering all Phase 3 + Phase 6 tasks) |
+| 33 | `tests/test_ui.py` | **Created** (5 tests covering all 5 Phase 7 tasks) |
+| 34 | `tests/conftest.py` | **Created** (7 shared fixtures for all backend tests) |
 
 ### Config / Structure Issues
 
 | # | File | Issue |
 |---|------|-------|
-| 32 | `config/config.yaml` | Inconsistent indentation — some sections use different spacing patterns |
-| 33 | `data_schema/schema.yaml` | Has `\r\n` (CRLF) line endings while other YAML files use `\n` (LF) — mixed line endings |
-| 34 | `structure.txt` | Outdated project structure file — lists files that no longer exist |
-| 35 | `AGENT.md` (line 72) | References `src/model/stack_model.py` as a key file but it does not exist |
+| 35 | `config/config.yaml` | Inconsistent indentation — some sections use different spacing patterns |
+| 36 | `data_schema/schema.yaml` | Has `\r\n` (CRLF) line endings while other YAML files use `\n` (LF) — mixed line endings |
+| 37 | `structure.txt` | Outdated project structure file — lists files that no longer exist |
+| 38 | `AGENT.md` (line 72) | References `src/model/stack_model.py` as a key file but it does not exist |
 
 ### Test Code Issues
 
 | # | File | Issue |
 |---|------|-------|
-| 36 | `tests/test_config.py` (line 234) | Uses `metrices` attribute (matches the misspelled entity field, so functionally consistent, but propagates the typo) |
+| 39 | `tests/test_config.py` (line 234) | Uses `metrices` attribute (matches the misspelled entity field, so functionally consistent, but propagates the typo) |
 
 ### Minor Issues
 
 | # | File | Issue |
 |---|------|-------|
-| 37 | `src/utils/exception.py` (line 30) | Commented-out `if __name__==\"__main__\":` block — dead debug code |
-| 38 | `src/components/data_transformation.py` (line 42) | Commented-out line `# df_train = df_train.sample(50)` — leftover debug code |
-| 39 | `app.py` (line 23) | `load_dotenv()` is missing from `app.py` — should be called so `.env` variables like `REDIS_HOST` would be loaded |
-| 40 | `src/tuning/tuner.py` | `mlflow` is a dependency but not listed in `requirements.txt` (if used at runtime outside tuning) — verify it is installed |
+| 40 | `src/utils/exception.py` (line 30) | Commented-out `if __name__==\"__main__\":` block — dead debug code |
+| 41 | `src/components/data_transformation.py` (line 42) | Commented-out line `# df_train = df_train.sample(50)` — leftover debug code |
+| 42 | `app.py` (line 23) | `load_dotenv()` is missing from `app.py` — should be called so `.env` variables like `REDIS_HOST` would be loaded |
+| 43 | `src/tuning/tuner.py` | `mlflow` is a dependency but not listed in `requirements.txt` (if used at runtime outside tuning) — verify it is installed |
 
 ### Notes
 
