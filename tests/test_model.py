@@ -10,6 +10,7 @@ from src.tuning._utils import (
     save_study_best_params,
     save_study,
     print_study_results,
+    namespace_params,
 )
 
 
@@ -295,6 +296,10 @@ class TestUtils:
             save_study(study, "/tmp/trials.csv")
 
         mock_df.to_csv.assert_called_once_with("/tmp/trials.csv", index=False)
+
+    def test_namespace_params(self):
+        result = namespace_params("lr", {"C": 0.1, "max_iter": 100})
+        assert result == {"lr_C": 0.1, "lr_max_iter": 100}
 
     def test_print_study_results(self, capsys):
         study = MagicMock()
