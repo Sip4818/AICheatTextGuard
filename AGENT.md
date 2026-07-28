@@ -242,181 +242,124 @@ Do not manually edit generated artifacts unless the user explicitly asks. Prefer
 
 ---
 
-## Bug-Fix Plan
+## August 2026 Roadmap — Backend Production-readiness
 
 > **How to read this plan**
-> Steps are numbered `Phase.Subphase` (e.g. `1.1`).
+> Steps are numbered `W{week}.{subphase}` (e.g. `W1.1`).
 > 🔴 **CRITICAL** — must not be skipped or done out of order.
 > 🟡 **CAUTION** — cross-file change; verify every reference before committing.
 > 🟢 **SAFE** — isolated, low-risk change.
-> After every phase run `bash check.sh` (ruff format + lint + mypy + pytest) before committing.
+> After every week run `bash check.sh` (ruff format + lint + mypy + pytest) before committing.
+> No UI work — backend only.
 
 ---
 
-### Phase 1: Critical Runtime Bugs in `app.py`
+### W1 — Bug Fixes (AGENT.md Phases 1–3)
 
-These bugs cause `TypeError` at runtime and block the API from functioning correctly. Fix them **first** before anything else.
+Critical runtime bugs and cross-file spelling/consistency fixes.
 
-> 🔴 **CRITICAL**: All sub-steps in this phase touch `app.py`. Make all changes in a **single atomic commit** after running `bash check.sh`. Do not commit partial fixes — a half-fixed async/sync mismatch is worse than the original.
+#### W1.1 — Critical Runtime Bugs in `app.py`
 
-#### 1.1 — Add `load_dotenv()` to `app.py` (Issue #42)
-- Add `from dotenv import load_dotenv` and call `load_dotenv()` at the top of `app.py`, before any `os.getenv` calls.
-- 🔴 **Critical**: This must be done **before** step 1.2, otherwise `REDIS_HOST` will still be `None` when the Redis client is constructed.
-- Verify `.env` exists locally and contains `REDIS_HOST`.
+> 🔴 **CRITICAL**: All sub-steps touch `app.py`. Make all changes in a **single atomic commit**.
 
-#### 1.2 — Fix hardcoded Redis host in `app.py` (Issue #21)
-- Replace the hardcoded `host="redis"` with `host=os.getenv("REDIS_HOST", "redis")` so it works both locally (via `.env`) and in Docker Compose.
-- 🔴 **Critical**: The fallback `"redis"` keeps Docker Compose working without requiring a local `.env` change. Do not remove the fallback.
-- Update the relevant `test_api.py` mock if it patches the Redis host directly.
-
-#### 1.3 — Replace synchronous `redis.Redis` with `redis.asyncio.Redis` (Issues #22 & #23)
-- Import `redis.asyncio` and switch the client from `redis.Redis(...)` to `redis.asyncio.Redis(...)`.
-- Change `r.get(key)` and `r.set(key, value, ex=...)` to use `await` — they are already written with `await` in the async endpoint, so this aligns intent with implementation.
-- 🔴 **Critical**: `redis.asyncio` is included in the `redis` package (≥4.2). Confirm the pinned version in `pyproject.toml` supports it before changing.
-- 🔴 **Critical**: Run all `test_api.py` tests after this change; async Redis mocking differs from sync — update `AsyncMock` patches in tests accordingly.
-- 🟡 **Caution**: Do not mix `redis.Redis` and `redis.asyncio.Redis` in the same module.
-
-#### 1.4 — Verify and run full API test suite
-- Run `pytest tests/test_api.py -v` and confirm all 20 tests pass.
-- Run `bash check.sh` for the full suite + lint + mypy.
+- **W1.1a** — Add `load_dotenv()` to `app.py` (Issue #42)
+- **W1.1b** — Fix hardcoded Redis host `"redis"` → `os.getenv("REDIS_HOST", "redis")` (Issue #21)
+- **W1.1c** — Replace `redis.Redis` with `redis.asyncio.Redis`; fix async/await mismatch (Issues #22 & #23)
+- **W1.1d** — Verify `pytest tests/test_api.py -v` + `bash check.sh`
 - Commit: `fix: fix async Redis client and load_dotenv in app.py [AI assistance]`
 
----
+#### W1.2 — Cross-File Spelling & Typo Fixes
 
-### Phase 2: Cross-File Spelling & Typo Fixes
+> 🟡 **CAUTION**: Every fix touches multiple files. Grep for all occurrences before editing.
 
-> 🟡 **CAUTION**: Every fix in this phase touches multiple files simultaneously. **Never fix a typo in only one file** — the pipeline will break if `dvc.yaml`, config, entity, and pipeline code are out of sync. Always grep for all occurrences before editing.
-
-> 🔴 **CRITICAL**: After renaming `model_evalute.py` (step 2.1), DVC cache references may become stale. Run `dvc repro --dry` after the rename to verify the pipeline resolves correctly.
-
-#### 2.1 — Rename misspelled pipeline file and update all references (Issues #1 & #2)
-- Rename `src/pipeline/training/model_evalute.py` → `src/pipeline/training/model_evaluate.py`.
-- Update the `cmd:` line in `dvc.yaml` (line 54): `model_evalute` → `model_evaluate`.
-- Grep for all `import` statements referencing `model_evalute` and update them.
-- 🔴 **Critical**: Use `git mv` so git tracks the rename properly. A plain `mv` + add shows as delete + new file and may confuse DVC.
-- 🔴 **Critical**: Run `dvc repro --dry` to confirm the stage resolves after the rename.
-- Commit all affected files atomically.
-
-#### 2.2 — Fix `metrices` → `metrics` across all files (Issues #3, #4, #5, #6)
-- Update all of the following simultaneously:
-  - `config/config.yaml` (line 69): `metrices` → `metrics`; `auc_ruc` → `auc_roc`
-  - `src/entity/config_entity.py` (line 60): dataclass field `metrices` → `metrics`
-  - `config/configuration.py` (line 212): keyword argument `metrices=` → `metrics=`
-  - `tests/test_config.py` (line 234): attribute access `.metrices` → `.metrics`
-- 🔴 **Critical**: A mismatch between config key and entity field causes `AttributeError` at runtime — fix all four files in a single commit.
-- Run `grep -r "metrices" .` before and after to confirm zero remaining occurrences.
-
-#### 2.3 — Fix remaining single-file typos (Issues #7, #8, #9, #10)
-- `src/constants/constants.py` (line 67): `validation_report_tempelate` → `validation_report_template`
-  - 🟡 Grep for all usages of `validation_report_tempelate` and update callers before committing.
-- `src/utils/common.py` (line 207): fix docstring `Loggin file size` → `Logging file size` 🟢
-- `config/configuration.py` (line 203): fix log string `Model evalutaion` → `Model evaluation` 🟢
-- `src/tuning/tuner.py` (line 14): `My_Staking_Model_Project` → `My_Stacking_Model_Project` 🟢
-
-#### 2.4 — Standardise MLflow run name casing (Issues #11 & #12)
-- `src/tuning/tuner.py` lines 55, 82, 110: normalise to consistent casing, e.g. `XGB_Level1_Tuning`, `LR_Level1_Tuning`, `LR_Level2_Tuning`.
-- 🟡 **Caution**: If MLflow UI dashboards or downstream scripts reference these exact strings, update them too.
-- 🟢 Safe to do in isolation from other typo fixes.
-
-#### 2.5 — Run full suite and commit
-- Run `bash check.sh`. All 180 tests must pass.
+- **W1.2a** — Rename `model_evalute.py` → `model_evaluate.py`; update `dvc.yaml` and imports (Issues #1 & #2)
+- **W1.2b** — Fix `metrices` → `metrics` and `auc_ruc` → `auc_roc` across config, entity, configuration, tests (Issues #3–#6)
+- **W1.2c** — Fix single-file typos: `validation_report_tempelate`, `Loggin`, `Model evalutaion`, `My_Staking_Model_Project` (Issues #7–#10)
+- **W1.2d** — Standardise MLflow run name casing (Issues #11 & #12)
+- **W1.2e** — Run `bash check.sh` + `grep -r "metrices" .` to confirm zero remaining
 - Commit: `fix: fix all spelling typos across config, entity, pipeline, and tuning [AI assistance]`
 
----
+#### W1.3 — Naming, Consistency & Config Issues
 
-### Phase 3: Naming, Consistency & Config Issues
+> 🟡 **CAUTION**: The swapped filename constants (step W1.3a) are the riskiest — trace all consumers before changing.
 
-> 🟡 **CAUTION**: The swapped filename constants (step 3.1) are the riskiest change in this phase. The pipeline may currently work *despite* the swap if all consumers are symmetric. Investigate thoroughly before touching.
-
-#### 3.1 — Investigate and fix swapped filename constants (Issue #13)
-- `src/constants/constants.py` (lines 16–17): `test_file_name = "train.csv"` and `train_file_name = "test.csv"` appear swapped.
-- 🔴 **Critical**: Before changing, trace every usage of `test_file_name` and `train_file_name` through the pipeline. Determine if the swap is a genuine bug or if the pipeline compensates with a double swap.
-  - If it is a genuine bug: fix the values and run `dvc repro` on a clean workspace.
-  - If the pipeline is compensating: leave values as-is, but add a clear comment explaining why.
-- 🔴 **Do not change this without running the full pipeline end-to-end first.**
-
-#### 3.2 — Fix validation report file extension (Issue #14)
-- `config/config.yaml` (line 16): rename `data_validation_report.txt` → `data_validation_report.json` since the code writes JSON content.
-- 🟡 Grep for the `.txt` filename across the codebase and update all references before committing.
-
-#### 3.3 — Align config keys with entity field names (Issues #15 & #16)
-- Issue #15: Reconcile `validated_data_report_file_path` (config key) vs `data_validation_report_path` (entity field) — pick one canonical name and update both.
-- Issue #16: Reconcile `model_evaluation_file_path` (config key) vs `model_evaluation_artifact_file_path` (entity field) — align naming.
-- 🔴 **Critical**: These are structural config changes. Update `config/configuration.py` getter methods and all test assertions that access these keys in the same commit.
-
-#### 3.4 — Rename confusion matrix plot file (Issue #17)
-- `config/config.yaml` (line 72): `confusion_metrics.png` → `confusion_matrix.png`.
-- Grep for `confusion_metrics` across the codebase and update all writers/readers.
-- 🟢 Safe if only referenced in one place; verify with grep first.
-
-#### 3.5 — Fix `API_URL` / `BACKEND_URL` naming in Streamlit UI (Issues #18 & #19)
-- `ui/streamlit_app.py` (line 5): rename variable `API_URL` → `BACKEND_URL` to match the env var it reads.
-- `ui/streamlit_app.py` (line 9): fix error message to say `BACKEND_URL` not `API_URL`.
-- 🟢 Safe, UI-only change with no pipeline impact.
-
-#### 3.6 — Fix config indentation and line endings (Issues #35 & #36)
-- `config/config.yaml`: standardise to 2-space indentation throughout.
-- `data_schema/schema.yaml`: convert CRLF → LF (`sed -i 's/\r//' data_schema/schema.yaml`).
-- 🟡 **Caution**: YAML is indentation-sensitive. After editing, validate with:
-  ```bash
-  python -c "import yaml; yaml.safe_load(open('config/config.yaml'))"
-  ```
-
-#### 3.7 — Run full suite and commit
-- Run `bash check.sh`. All tests must pass.
+- **W1.3a** — Investigate and fix swapped `test_file_name` / `train_file_name` (Issue #13)
+- **W1.3b** — Fix validation report file extension `.txt` → `.json` (Issue #14)
+- **W1.3c** — Align config keys with entity field names (Issues #15 & #16)
+- **W1.3d** — Rename `confusion_metrics.png` → `confusion_matrix.png` (Issue #17)
+- **W1.3e** — Fix config indentation to 2-space (Issue #35); convert CRLF → LF in `schema.yaml` (Issue #36)
+- **W1.3f** — Run `bash check.sh`
 - Commit: `fix: fix naming inconsistencies, config keys, and file extensions [AI assistance]`
 
 ---
 
-### Phase 4: UI Robustness, Dead Code Removal & Docs
+### W2 — API Hardening
 
-> 🟢 All steps in this phase are low-risk and isolated from the pipeline.
+> 🟢 **SAFE**: isolated from pipeline code, touches `app.py` and tests only.
 
-#### 4.1 — Add `BACKEND_URL` fallback and error handling in Streamlit UI (Sharp Edge)
-- `ui/streamlit_app.py`: add a sensible fallback (e.g. `http://localhost:8080`) when `BACKEND_URL` is not set, instead of crashing silently.
-- Wrap the `requests` call in a `try/except` block and surface a user-friendly `st.error` on `ConnectionError` or `Timeout`.
-- Update `tests/test_ui.py` to cover both the fallback path and the error-handling path.
-
-#### 4.2 — Remove dead debug code (Issues #40 & #41)
-- `src/utils/exception.py` (line 30): delete the commented-out `if __name__ == "__main__":` block.
-- `src/components/data_transformation.py` (line 42): delete the commented-out `# df_train = df_train.sample(50)` line.
-- 🟢 Comment-only deletions; no functional impact.
-
-#### 4.3 — Remove or document unused utility functions (Issue #24)
-- `src/tuning/_utils.py` contains 5 functions (`set_seed`, `save_study_best_params`, `save_study`, `print_study_results`, `namespace_params`) that are never imported.
-- Choose one of the following with explicit user approval:
-  - **Delete** the file if the functions are confirmed unneeded.
-  - **Keep** and add a module-level docstring marking them as manual/interactive helpers.
-- 🟡 **Caution**: Check git blame to confirm they were not recently removed from active use before deleting.
-
-#### 4.4 — Update `structure.txt` (Issue #37)
-- Regenerate or manually update `structure.txt` to match the current project layout.
-- 🟢 Documentation only; no functional impact.
-
-#### 4.5 — Verify `mlflow` dependency is declared (Issue #43)
-- Check `pyproject.toml` for `mlflow` in the dependency list.
-- If missing, add it and run `uv sync --dev`.
-- 🟡 **Caution**: `mlflow` is a heavy package. If it is only used during hyperparameter tuning (not inference), add it to an optional group (e.g. `[tool.uv.group.tuning]`) rather than the core dependencies.
-
-#### 4.6 — Final cleanup: sync docs with all fixes
-- Update `AGENT.md`: mark every resolved issue as `[RESOLVED]` in the issues tables.
-- Update `README.md` if any command, path, or config key was renamed during Phases 1–3.
-- Keep `structure.txt` in sync.
-
-#### 4.7 — Final full suite run and commit
-- Run `bash check.sh`. All tests must pass (target ≥180; new UI tests may increase the count).
-- Commit: `fix: UI robustness, remove dead code, sync docs [AI assistance]`
+| # | Task | Details |
+|---|------|---------|
+| W2.1 | Structured error responses | Standardised JSON error format: `{"error": {...}, "request_id": "..."}`. Replace bare `print()` + exception raises with proper `HTTPException` handlers. |
+| W2.2 | Health check endpoint | Add `GET /health` returning `{"status": "ok", "redis": true/false, "model_loaded": true/false}`. Add `GET /ready` for Kubernetes liveness. |
+| W2.3 | Better exception propagation | Wrap `predictor.predict()` failures in typed HTTP errors. Distinguish 400 (bad input) from 500 (model error). |
+| W2.4 | Request validation hardening | Tighten Pydantic `Field` constraints, add input sanitisation (strip/escape). Add unit tests for edge-case payloads. |
+| W2.5 | Run `bash check.sh` + commit | Commit: `feat: add structured error responses, health endpoint, and validation hardening [AI assistance]` |
 
 ---
 
-### Cross-Phase Checklist
+### W3 — Observability
+
+> 🟢 **SAFE**: additive monitoring code, no behavioural changes to predictions.
+
+| # | Task | Details |
+|---|------|---------|
+| W3.1 | Grafana dashboard config | Add `docker/grafana/dashboards/` with a JSON dashboard: request rate, latency p50/p95/p99, error rate, Redis cache hit rate, active model version. Add `docker/grafana/datasources/prometheus.yml`. |
+| W3.2 | Structured logging | Replace `print()` with `structlog` or standard `logging` with JSON formatter. Include `request_id`, `endpoint`, `duration_ms`, `model_version` in every log line. |
+| W3.3 | Richer Prometheus metrics | Add latency histograms by endpoint, error counters by status code, Redis operation duration, model inference duration. Update `prometheus-fastapi-instrumentator` config. |
+| W3.4 | Sentry integration (optional) | Add `sentry-sdk` for error tracking in production. Configure DSN via `SENTRY_DSN` env var. |
+| W3.5 | Run `bash check.sh` + commit | Commit: `feat: add Grafana dashboard, structured logging, and richer metrics [AI assistance]` |
+
+---
+
+### W4 — CI/CD & Model Management
+
+> 🟡 **CAUTION**: CI/CD changes affect image publishing. Test locally with Docker Compose first.
+
+| # | Task | Details |
+|---|------|---------|
+| W4.1 | Re-enable Docker build/push CI | Uncomment Docker build/push steps in `.github/workflows/cicd.yml`. Re-enable GCS auth + model download step. Update secrets references. |
+| W4.2 | Environment-based config | Move `REDIS_HOST`, `SENTRY_DSN`, `LOG_LEVEL` to env vars with sensible defaults. Add `.env.example` for docs. |
+| W4.3 | Staging/prod compose profiles | Add `compose.override.yml` for local dev, use Compose profiles for staging vs prod. Separate Redis configs. |
+| W4.4 | Model versioning support | Introduce model registry directory structure: `model/v1/stacked_model.pkl`, `model/v2/...`. Add `MODEL_VERSION` env var to select active version. Update `PredictionPipeline` to load from versioned path. |
+| W4.5 | Dockerfile optimisation | Review multi-stage build for cache efficiency. Reduce image size (remove build-time deps from final stage). |
+| W4.6 | Run `bash check.sh` + commit | Commit: `feat: enable CI/CD pipeline, model versioning, and environment-based config [AI assistance]` |
+
+---
+
+### W5 — A/B Testing Framework & Performance
+
+> 🟡 **CAUTION**: A/B routing changes the request path. Ensure W4 model versioning is in place first.
+
+| # | Task | Details |
+|---|------|---------|
+| W5.1 | API-level model routing | Add `X-Model-Version` request header or `model_version` query param to `/predict`. Route to the corresponding model variant. Default to latest if unspecified. |
+| W5.2 | Model variant metadata | Each model variant exposes metadata: `version`, `trained_at`, `metrics` (from `metrics.json`). Add `/models` endpoint listing available variants. |
+| W5.3 | Prometheus metrics tagged by version | All prediction metrics (latency, error count, requests) tagged with `model_version` label. Grafana dashboard updated with version comparison panels. |
+| W5.4 | Redis cache per version | Cache keys include model version hash. Cache invalidation on model switch. |
+| W5.5 | Load testing | Add `tests/load/` with locust or k6 script for `/predict` under load. Benchmark both model variants. |
+| W5.6 | Rate limiting | Add `slowapi` or custom middleware for rate limiting per IP. Configurable via env var. |
+| W5.7 | Run `bash check.sh` + commit | Commit: `feat: add A/B testing framework, model version routing, and load testing [AI assistance]` |
+
+---
+
+### Cross-Week Checklist
 
 | # | Check | When |
 |---|-------|------|
-| ✅ | Run `bash check.sh` (ruff + mypy + pytest) | End of every phase |
-| ✅ | Grep for old identifier before **and** after every rename | Steps 2.1, 2.2, 2.3, 3.2, 3.3, 3.4 |
-| ✅ | Run `dvc repro --dry` after any pipeline file or config change | Steps 2.1, 2.2, 3.1–3.3 |
-| ✅ | Validate YAML files after editing | Steps 2.2, 3.3, 3.6 |
-| ✅ | Get explicit user approval before starting each phase | All phases |
-| ✅ | Do not push without explicit user instruction | All phases |
-| ✅ | Include `[AI assistance]` in all AI-assisted commit messages | All phases |
+| ✅ | Run `bash check.sh` (ruff + mypy + pytest) | End of every week |
+| ✅ | Grep for old identifier before **and** after every rename | W1.2, W1.3 |
+| ✅ | Run `dvc repro --dry` after any pipeline or config change | W1.2, W1.3 |
+| ✅ | Validate YAML files after editing | W1.3, W3.1 |
+| ✅ | Get explicit user approval before starting each week | All weeks |
+| ✅ | Do not push without explicit user instruction | All weeks |
+| ✅ | Include `[AI assistance]` in all AI-assisted commit messages | All weeks |
