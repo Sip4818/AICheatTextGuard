@@ -56,7 +56,7 @@ Run tests:
 pytest
 ```
 
-**Current status of project**: All tests are implemented and passing (**180 tests, all green**).  
+**Current status of project**: All tests are implemented and passing (**181 tests, all green**).  
 `tests/test_basic.py` (45) ✅, `tests/test_config.py` (12) ✅, `tests/test_feature_engineering.py` (21) ✅, `tests/test_preprocessing.py` (5) ✅, `tests/test_validation.py` (7) ✅, `tests/test_pipeline.py` (24) ✅, `tests/test_model.py` (20) ✅, `tests/test_api.py` (20) ✅, `tests/test_security.py` (10) ✅, `tests/test_ui.py` (5) ✅, `tests/conftest.py` (7 shared fixtures) ✅.  
 Dependencies are managed via `pyproject.toml` + `uv` lockfile.
 
@@ -103,9 +103,7 @@ Do not manually edit generated artifacts unless the user explicitly asks. Prefer
 - `config/config.yaml` has typos such as `metrices` and `auc_ruc`; changing them requires matching code changes.
 - `src/constants/constants.py` appears to swap `test_file_name` and `train_file_name`; verify behavior before relying on those constants.
 - `ui/streamlit_app.py` does not provide a fallback for missing `BACKEND_URL` and does not handle request exceptions.
-- `app.py` hardcodes Redis host as `redis` instead of using the `REDIS_HOST` environment variable declared in Compose.
-- `app.py` has an invalid `await r.get(key)` call on the standard synchronous `redis.Redis` client, which throws a `TypeError` at runtime.
-- `app.py` performs a synchronous `r.set` call inside an async endpoint, which blocks the main event loop.
+- [RESOLVED] `app.py` Redis issues (hardcoded `redis` host, sync/async mismatch) fixed in W1.1 — now uses `redis.asyncio.Redis` created by `_init_redis()` with a sync availability probe and honors `REDIS_HOST`.
 - Several files contain mojibake characters from encoding issues, especially `README.md`, `ui/streamlit_app.py`, and some log strings.
 - [RESOLVED] `requirements.txt` included `dotenv==0.9.9` (updated to `python-dotenv==1.0.1`).
 - Avoid broad refactors in pipeline code without adding tests, because artifacts, DVC dependencies, and serialized model compatibility are tightly coupled.
@@ -134,7 +132,8 @@ Do not manually edit generated artifacts unless the user explicitly asks. Prefer
 - Do not leave developer-only artifacts or secrets instructions that conflict with production builds.
 
 ## Agent Changelog
-- **Full test suite complete**: 180 tests across 10 test files + conftest, all passing.
+- **W1.1 complete (Aug 2026 roadmap)**: Fixed Redis async/sync bugs in `app.py` — added `load_dotenv()`, honored `REDIS_HOST`, switched to `redis.asyncio.Redis` via `_init_redis()` (sync probe → async client), awaited `r.set`. Updated Redis mocks to `AsyncMock` in `tests/test_api.py` and `tests/conftest.py`. `bash check.sh` green (181 tests).
+- **Full test suite complete**: 181 tests across 10 test files + conftest, all passing.
 - Implemented `tests/test_preprocessing.py` (5 tests covering split_data, identity_func, initiate_data_transformation, file-not-found error).
 - Implemented `tests/test_validation.py` (7 tests covering schema, missing values, allowed values, dtype, data drift/leakage, initiate_data_validation, exception handling).
 - Implemented `tests/test_feature_engineering.py` (21 tests covering BasicFeatureGenerator helpers/transform/fit and EmbeddingFeaturesGenerator init/fit/transform).
@@ -190,9 +189,9 @@ Do not manually edit generated artifacts unless the user explicitly asks. Prefer
 | # | File | Issue |
 |---|------|-------|
 | 20 | `src/model/stack_model.py` | [RESOLVED] Created stub with basic `StackedModel` class wrapping preprocessor, xgb_model, lr_model, and meta_model. |
-| 21 | `app.py` (line 21) | Redis host is hardcoded as `\"redis\"` instead of reading the `REDIS_HOST` env var declared in `compose.yml` |
-| 22 | `app.py` (line 49) | `await r.get(key)` used on synchronous `redis.Redis` client — `TypeError` at runtime |
-| 23 | `app.py` (line 66) | Synchronous `r.set()` call inside `async def predict` endpoint — blocks event loop |
+| 21 | `app.py` (line 21) | [RESOLVED] Redis host is hardcoded as `"redis"` — now `os.getenv("REDIS_HOST", "redis")` |
+| 22 | `app.py` (line 49) | [RESOLVED] `await r.get(key)` used on synchronous `redis.Redis` client — now `redis.asyncio.Redis` |
+| 23 | `app.py` (line 66) | [RESOLVED] Synchronous `r.set()` call inside async endpoint — now `await r.set(...)` |
 
 ### Dead / Unused Code
 
@@ -231,7 +230,7 @@ Do not manually edit generated artifacts unless the user explicitly asks. Prefer
 |---|------|-------|
 | 40 | `src/utils/exception.py` (line 30) | Commented-out `if __name__==\"__main__\":` block — dead debug code |
 | 41 | `src/components/data_transformation.py` (line 42) | Commented-out line `# df_train = df_train.sample(50)` — leftover debug code |
-| 42 | `app.py` (line 23) | `load_dotenv()` is missing from `app.py` — should be called so `.env` variables like `REDIS_HOST` would be loaded |
+| 42 | `app.py` (line 23) | [RESOLVED] `load_dotenv()` is missing from `app.py` — now called at startup |
 | 43 | `src/tuning/tuner.py` | `mlflow` is a dependency but not listed in `requirements.txt` (if used at runtime outside tuning) — verify it is installed |
 
 ### Notes
@@ -258,14 +257,14 @@ Do not manually edit generated artifacts unless the user explicitly asks. Prefer
 
 Critical runtime bugs and cross-file spelling/consistency fixes.
 
-#### W1.1 — Critical Runtime Bugs in `app.py`
+#### W1.1 — Critical Runtime Bugs in `app.py` ✅ COMPLETE
 
 > 🔴 **CRITICAL**: All sub-steps touch `app.py`. Make all changes in a **single atomic commit**.
 
-- **W1.1a** — Add `load_dotenv()` to `app.py` (Issue #42)
-- **W1.1b** — Fix hardcoded Redis host `"redis"` → `os.getenv("REDIS_HOST", "redis")` (Issue #21)
-- **W1.1c** — Replace `redis.Redis` with `redis.asyncio.Redis`; fix async/await mismatch (Issues #22 & #23)
-- **W1.1d** — Verify `pytest tests/test_api.py -v` + `bash check.sh`
+- **W1.1a** — ✅ Add `load_dotenv()` to `app.py` (Issue #42)
+- **W1.1b** — ✅ Fix hardcoded Redis host `"redis"` → `os.getenv("REDIS_HOST", "redis")` (Issue #21)
+- **W1.1c** — ✅ Replace `redis.Redis` with `redis.asyncio.Redis`; fix async/await mismatch (Issues #22 & #23). Implemented via `_init_redis()`: sync availability probe → async client (Option B). Cache write now awaited.
+- **W1.1d** — ✅ `bash check.sh` green (181 tests). Redis mocks in `tests/test_api.py` / `tests/conftest.py` updated to `AsyncMock` for `set`.
 - Commit: `fix: fix async Redis client and load_dotenv in app.py [AI assistance]`
 
 #### W1.2 — Cross-File Spelling & Typo Fixes
