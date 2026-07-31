@@ -243,6 +243,8 @@ Do not manually edit generated artifacts unless the user explicitly asks. Prefer
 
 ## August 2026 Roadmap — Backend Production-readiness
 
+> Tracked as GitHub issues: [W1](https://github.com/Sip4818/AICheatTextGuard/issues/4) = #4, [W2](https://github.com/Sip4818/AICheatTextGuard/issues/5) = #5, [W3](https://github.com/Sip4818/AICheatTextGuard/issues/6) = #6, [W4](https://github.com/Sip4818/AICheatTextGuard/issues/7) = #7, [W5](https://github.com/Sip4818/AICheatTextGuard/issues/8) = #8.
+
 > **How to read this plan**
 > Steps are numbered `W{week}.{subphase}` (e.g. `W1.1`).
 > 🔴 **CRITICAL** — must not be skipped or done out of order.
