@@ -1,4 +1,6 @@
+import os
 import redis.exceptions
+from dotenv import load_dotenv
 from pydantic import BaseModel, Field
 import pandas as pd
 from typing import Annotated
@@ -13,16 +15,26 @@ import asyncio
 from typing import Optional
 
 
+load_dotenv()
+
 app = FastAPI()
 
-r: Optional[redis.Redis]
+REDIS_HOST = os.getenv("REDIS_HOST", "redis")
 
-try:
-    r = redis.Redis(host="redis", port=6379, decode_responses=True)
-    r.ping()
-except redis.exceptions.RedisError:
-    print("Redis not available. Running without cache.")
-    r = None
+
+def _init_redis() -> Optional[redis.asyncio.Redis]:
+    try:
+        probe = redis.Redis(host=REDIS_HOST, port=6379, decode_responses=True)
+        probe.ping()
+        probe.close()
+        print("Redis connected")
+        return redis.asyncio.Redis(host=REDIS_HOST, port=6379, decode_responses=True)
+    except redis.exceptions.RedisError:
+        print("Redis not available. Running without cache.")
+        return None
+
+
+r = _init_redis()
 
 
 Instrumentator().instrument(app).expose(app)
@@ -63,7 +75,7 @@ async def predict(req: PredictRequest):
     response = {"probability": float(proba[0][1])}
     if r:
         try:
-            r.set(key, json.dumps(response), ex=600)
+            await r.set(key, json.dumps(response), ex=600)
         except redis.exceptions.RedisError:
             pass
     return response
