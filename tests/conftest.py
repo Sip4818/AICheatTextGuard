@@ -26,7 +26,7 @@ def mock_predictor():
 def mock_redis_available():
     mock_redis = MagicMock()
     mock_redis.get = AsyncMock()
-    mock_redis.set = MagicMock()
+    mock_redis.set = AsyncMock()
     with patch("app.r", mock_redis):
         yield mock_redis
 

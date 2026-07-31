@@ -63,6 +63,7 @@ def test_predict_redis_cache_hit():
 def test_predict_redis_cache_miss():
     mock_redis = MagicMock()
     mock_redis.get = AsyncMock(return_value=None)
+    mock_redis.set = AsyncMock()
 
     with patch("app.r", mock_redis):
         with patch(
@@ -90,6 +91,7 @@ def test_predict_redis_not_available():
 def test_predict_redis_get_error():
     mock_redis = MagicMock()
     mock_redis.get = AsyncMock(side_effect=redis.exceptions.RedisError)
+    mock_redis.set = AsyncMock()
 
     with patch("app.r", mock_redis):
         with patch(
@@ -105,7 +107,7 @@ def test_predict_redis_get_error():
 def test_predict_redis_set_error():
     mock_redis = MagicMock()
     mock_redis.get = AsyncMock(return_value=None)
-    mock_redis.set = MagicMock(side_effect=redis.exceptions.RedisError)
+    mock_redis.set = AsyncMock(side_effect=redis.exceptions.RedisError)
 
     with patch("app.r", mock_redis):
         with patch(
@@ -195,7 +197,7 @@ def test_predict_special_characters():
 def test_predict_redis_cache_expiry():
     mock_redis = MagicMock()
     mock_redis.get = AsyncMock(return_value=None)
-    mock_redis.set = MagicMock()
+    mock_redis.set = AsyncMock()
     with patch("app.r", mock_redis):
         with patch("app.predictor.predict", return_value=np.array([[0.3, 0.7]])):
             client.post("/predict", json={"text": valid_text})
@@ -207,7 +209,7 @@ def test_predict_redis_cache_expiry():
 def test_predict_redis_cache_key_consistency():
     mock_redis = MagicMock()
     mock_redis.get = AsyncMock(return_value=None)
-    mock_redis.set = MagicMock()
+    mock_redis.set = AsyncMock()
     with patch("app.r", mock_redis):
         with patch("app.predictor.predict", return_value=np.array([[0.4, 0.6]])):
             client.post("/predict", json={"text": valid_text})
@@ -223,10 +225,4 @@ def test_app_startup_redis_fail():
     with patch.object(
         app_module.redis, "Redis", side_effect=redis.exceptions.ConnectionError
     ):
-        test_r = None
-        try:
-            t = app_module.redis.Redis(host="redis", port=6379, decode_responses=True)
-            t.ping()
-        except redis.exceptions.RedisError:
-            test_r = None
-        assert test_r is None
+        assert app_module._init_redis() is None
