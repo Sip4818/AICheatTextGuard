@@ -96,7 +96,7 @@ class ConfigurationManager:
             return DataValidationConfig(
                 raw_train_data_path=self.data_ingestion_cfg.local_train_path,
                 raw_test_data_path=self.data_ingestion_cfg.local_test_path,
-                data_validation_report_path=self.data_validation_cfg.validated_data_report_file_path,
+                data_validation_report_path=self.data_validation_cfg.data_validation_report_path,
                 required_columns=self.schema.required_columns,
                 columns_dtype=self.schema.columns_dtype,
                 allowed_values=self.schema.allowed_values,
@@ -207,7 +207,7 @@ class ConfigurationManager:
                 raw_test_data_path=self.data_ingestion_cfg.local_test_path,
                 final_model_path=self.model_trainer_cfg.final_model_path,
                 target_column_name=self.schema.target_column_name,
-                model_evaluation_artifact_file_path=self.model_evaluation_cfg.model_evaluation_file_path,
+                model_evaluation_artifact_file_path=self.model_evaluation_cfg.model_evaluation_artifact_file_path,
                 plot_file_path=self.model_evaluation_cfg.plot_file_path,
                 metrics=self.model_evaluation_cfg.metrics,
                 push_model_to_gcs=self.model_evaluation_cfg.push_model_to_gcs,

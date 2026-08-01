@@ -64,5 +64,5 @@ stages:
           cache: false
 
     plots:
-      - metrics/confusion_metrics.png:
+      - metrics/confusion_matrix.png:
           cache: false
