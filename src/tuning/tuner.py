@@ -79,9 +79,9 @@ class Tuner:
             y=y_train,
         )
 
-        with mlflow.start_run(run_name="Lr_Level1_Tuning"):
+        with mlflow.start_run(run_name="LR_Level1_Tuning"):
             study = optuna.create_study(
-                study_name="Lr_Level1_Tuning", direction="maximize", load_if_exists=True
+                study_name="LR_Level1_Tuning", direction="maximize", load_if_exists=True
             )
             study.optimize(objective, n_trials=n_trials, callbacks=[self.mlflc])
 
@@ -107,9 +107,9 @@ class Tuner:
             y=y_train,
         )
 
-        with mlflow.start_run(run_name="lr_Level2_Tuning"):
+        with mlflow.start_run(run_name="LR_Level2_Tuning"):
             study = optuna.create_study(
-                study_name="Lr_Level2_Tuning", direction="maximize", load_if_exists=True
+                study_name="LR_Level2_Tuning", direction="maximize", load_if_exists=True
             )
             study.optimize(objective, n_trials=n_trials, callbacks=[self.mlflc])
 
