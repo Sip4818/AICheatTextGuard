@@ -51,7 +51,7 @@ stages:
     - model/
 
   model_evaluation:
-    cmd: python -m src.pipeline.training.model_evalute
+    cmd: python -m src.pipeline.training.model_evaluate
     deps:
     - model/
     - src/components/model_evaluation.py
