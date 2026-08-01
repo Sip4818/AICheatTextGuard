@@ -13,8 +13,8 @@ params_yaml_file_path = "params.yaml"
 
 # Data Ingestion Config
 bucket_name = "ai_text_guard_bucket"
-test_file_name = "train.csv"
-train_file_name = "test.csv"
+test_file_name = "test.csv"
+train_file_name = "train.csv"
 
 # Validation
 logs_file_dir = "logs"
@@ -64,7 +64,7 @@ params_dict_format: dict[str, Any] = {
         },
     }
 }
-validation_report_tempelate: dict[str, Any] = {
+validation_report_template: dict[str, Any] = {
     "schema_check": {},
     "missing_values_check": {},
     "allowed_values_check": {},

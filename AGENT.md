@@ -99,9 +99,9 @@ Do not manually edit generated artifacts unless the user explicitly asks. Prefer
 
 ## Known Sharp Edges
 
-- `dvc.yaml` references `src.pipeline.training.model_evalute`; the filename is misspelled. Keep the current spelling unless renaming all references together.
-- `config/config.yaml` has typos such as `metrices` and `auc_ruc`; changing them requires matching code changes.
-- `src/constants/constants.py` appears to swap `test_file_name` and `train_file_name`; verify behavior before relying on those constants.
+- [RESOLVED] `dvc.yaml` referenced `src.pipeline.training.model_evalute`; the file is renamed to `model_evaluate.py` and `dvc.yaml` updated (W1.2a).
+- [RESOLVED] `config/config.yaml` had typos `metrices` and `auc_ruc`; fixed to `metrics` and `auc_roc` in W1.2b.
+- [RESOLVED] `src/constants/constants.py` had swapped `test_file_name`/`train_file_name`; values fixed in W1.3a. The constants are unused dead code — real paths come from `config/config.yaml`.
 - `ui/streamlit_app.py` does not provide a fallback for missing `BACKEND_URL` and does not handle request exceptions.
 - [RESOLVED] `app.py` Redis issues (hardcoded `redis` host, sync/async mismatch) fixed in W1.1 — now uses `redis.asyncio.Redis` created by `_init_redis()` with a sync availability probe and honors `REDIS_HOST`.
 - Several files contain mojibake characters from encoding issues, especially `README.md`, `ui/streamlit_app.py`, and some log strings.
@@ -133,6 +133,8 @@ Do not manually edit generated artifacts unless the user explicitly asks. Prefer
 - Do not leave developer-only artifacts or secrets instructions that conflict with production builds.
 
 ## Agent Changelog
+- **W1 complete (Aug 2026 roadmap)**: All Week 1 bug-fix work merged to `main` via PRs — W1.1 (Redis fixes), W1.2 (spelling/typos), W1.3 (naming/config/extension fixes). Issues #1–#17, #21–#23, #35, #36, #39, #42 all resolved. `bash check.sh` green (181 tests). CI now also runs on PRs to `main`.
+- **W1.2 complete (Aug 2026 roadmap)**: Fixed all cross-file spelling/typo issues #1–#12 — renamed `model_evalute.py` → `model_evaluate.py`, `metrices`/`auc_ruc` → `metrics`/`auc_roc`, single-file typos, and standardised MLflow run-name casing. All commits on `W1-bug-fixes` branch, `bash check.sh` green (181 tests).
 - **Workflow change**: All future changes land via feature branch + PR to `main` instead of direct pushes (unless explicitly requested).
 - **W1.1 complete (Aug 2026 roadmap)**: Fixed Redis async/sync bugs in `app.py` — added `load_dotenv()`, honored `REDIS_HOST`, switched to `redis.asyncio.Redis` via `_init_redis()` (sync probe → async client), awaited `r.set`. Updated Redis mocks to `AsyncMock` in `tests/test_api.py` and `tests/conftest.py`. `bash check.sh` green (181 tests).
 - **Full test suite complete**: 181 tests across 10 test files + conftest, all passing.
@@ -161,28 +163,28 @@ Do not manually edit generated artifacts unless the user explicitly asks. Prefer
 
 | # | File | Issue | Should Be |
 |---|------|-------|-----------|
-| 1 | `dvc.yaml` (line 54) | Stage cmd `model_evalute` | `model_evaluate` |
-| 2 | `src/pipeline/training/model_evalute.py` | Filename misspelled `model_evalute` | `model_evaluate` |
-| 3 | `config/config.yaml` (line 69) | `metrices` (field name) | `metrics` |
-| 4 | `config/config.yaml` (line 69) | `auc_ruc` (value in metrices list) | `auc_roc` |
-| 5 | `src/entity/config_entity.py` (line 60) | `metrices` (dataclass field) | `metrics` |
-| 6 | `config/configuration.py` (line 212) | `metrices=` (parameter passing) | `metrics=` |
-| 7 | `src/constants/constants.py` (line 67) | `validation_report_tempelate` | `validation_report_template` |
-| 8 | `src/utils/common.py` (line 207) | Docstring `\"\"\"Loggin file size\"\"\"` | `\"\"\"Logging file size\"\"\"` |
-| 9 | `config/configuration.py` (line 203) | log message `\"Model evalutaion root artifact\"` | `\"Model evaluation root artifact\"` |
-| 10 | `src/tuning/tuner.py` (line 14) | Experiment name `My_Staking_Model_Project` | `My_Stacking_Model_Project` |
-| 11 | `src/tuning/tuner.py` (line 55) | MLflow run name `XGB_Level1_Tuning` (inconsistent casing with `Lr_Level1_Tuning`) | `XGB_Level1_Tuning` (acceptable but inconsistent with `Lr_` prefix) |
-| 12 | `src/tuning/tuner.py` (line 82, 110) | MLflow run names `Lr_Level1_Tuning` and `lr_Level2_Tuning` (inconsistent case) | Use consistent casing e.g. `LR_Level1_Tuning`, `LR_Level2_Tuning` |
+| 1 | `dvc.yaml` (line 54) | [RESOLVED] Stage cmd `model_evalute` → `model_evaluate` (W1.2a) |
+| 2 | `src/pipeline/training/model_evalute.py` | [RESOLVED] Renamed to `model_evaluate.py` (W1.2a) |
+| 3 | `config/config.yaml` (line 69) | [RESOLVED] `metrices` → `metrics` (W1.2b) |
+| 4 | `config/config.yaml` (line 69) | [RESOLVED] `auc_ruc` → `auc_roc` (W1.2b) |
+| 5 | `src/entity/config_entity.py` (line 60) | [RESOLVED] `metrices` → `metrics` (W1.2b) |
+| 6 | `config/configuration.py` (line 212) | [RESOLVED] `metrices=` → `metrics=` (W1.2b) |
+| 7 | `src/constants/constants.py` (line 67) | [RESOLVED] `validation_report_tempelate` → `validation_report_template` (W1.2c) |
+| 8 | `src/utils/common.py` (line 207) | [RESOLVED] Docstring `Loggin` → `Logging` (W1.2c) |
+| 9 | `config/configuration.py` (line 203) | [RESOLVED] log message `evalutaion` → `evaluation` (W1.2c) |
+| 10 | `src/tuning/tuner.py` (line 14) | [RESOLVED] `My_Staking_Model_Project` → `My_Stacking_Model_Project` (W1.2c) |
+| 11 | `src/tuning/tuner.py` (line 55) | [RESOLVED] MLflow run name casing standardised to `XGB_Level1_Tuning` (W1.2d) |
+| 12 | `src/tuning/tuner.py` (line 82, 110) | [RESOLVED] MLflow run names standardised to `LR_Level1_Tuning`, `LR_Level2_Tuning` (W1.2d) |
 
 ### Naming / Consistency Issues
 
 | # | File | Issue |
 |---|------|-------|
-| 13 | `src/constants/constants.py` (lines 16-17) | `test_file_name = \"train.csv\"` and `train_file_name = \"test.csv\"` — values appear swapped |
-| 14 | `config/config.yaml` (line 16) | Validation report path uses `.txt` extension (`data_validation_report.txt`) but code writes JSON content |
-| 15 | `config/config.yaml` (line 16) | Config key `validated_data_report_file_path` vs entity field name `data_validation_report_path` — inconsistent naming |
-| 16 | `config/config.yaml` (line 71) | Config key `model_evaluation_file_path` vs entity field `model_evaluation_artifact_file_path` — inconsistent naming |
-| 17 | `config/config.yaml` (line 72) | Plot file named `confusion_metrics.png` but it is a confusion matrix plot — should be `confusion_matrix.png` |
+| 13 | `src/constants/constants.py` (lines 16-17) | [RESOLVED] Values swapped so `test_file_name`/`train_file_name` match their names (W1.3a); constants remain unused dead code |
+| 14 | `config/config.yaml` (line 16) | [RESOLVED] Report path extension changed `.txt` → `.json` (W1.3b); code already wrote JSON |
+| 15 | `config/config.yaml` (line 16) | [RESOLVED] Config key aligned to `data_validation_report_path` (W1.3c) |
+| 16 | `config/config.yaml` (line 71) | [RESOLVED] Config key aligned to `model_evaluation_artifact_file_path` (W1.3c) |
+| 17 | `config/config.yaml` (line 72) | [RESOLVED] Plot renamed `confusion_metrics.png` → `confusion_matrix.png` (W1.3d) |
 | 18 | `ui/streamlit_app.py` (line 5) | Variable named `API_URL` but reads env var `BACKEND_URL` — inconsistent naming |
 | 19 | `ui/streamlit_app.py` (line 9) | Error message says `API_URL` but env var is `BACKEND_URL` |
 
@@ -215,8 +217,8 @@ Do not manually edit generated artifacts unless the user explicitly asks. Prefer
 
 | # | File | Issue |
 |---|------|-------|
-| 35 | `config/config.yaml` | Inconsistent indentation — some sections use different spacing patterns |
-| 36 | `data_schema/schema.yaml` | Has `\r\n` (CRLF) line endings while other YAML files use `\n` (LF) — mixed line endings |
+| 35 | `config/config.yaml` | [RESOLVED] Reformatted to consistent 2-space indentation (W1.3e) |
+| 36 | `data_schema/schema.yaml` | [RESOLVED] Converted CRLF → LF line endings (W1.3e) |
 | 37 | `structure.txt` | Outdated project structure file — lists files that no longer exist |
 | 38 | `AGENT.md` (line 72) | [RESOLVED] `src/model/stack_model.py` now exists as a stub |
 
@@ -224,7 +226,7 @@ Do not manually edit generated artifacts unless the user explicitly asks. Prefer
 
 | # | File | Issue |
 |---|------|-------|
-| 39 | `tests/test_config.py` (line 234) | Uses `metrices` attribute (matches the misspelled entity field, so functionally consistent, but propagates the typo) |
+| 39 | `tests/test_config.py` (line 234) | [RESOLVED] `metrices` attribute renamed to `metrics` alongside the entity field (W1.2b) |
 
 ### Minor Issues
 
@@ -237,7 +239,7 @@ Do not manually edit generated artifacts unless the user explicitly asks. Prefer
 
 ### Notes
 
-- Some misspellings (like `metrices` and `model_evalute`) are referenced across multiple files. Fixing them requires changing **all references** simultaneously, including `dvc.yaml`, config, entities, and test assertions.
+- [RESOLVED] The cross-file misspellings `metrices`, `model_evalute`, and related typos were fixed in W1.2 (all references updated simultaneously).
 - The `src/model/stack_model.py` missing file (issue #20) is the most critical — the training pipeline cannot run without it.
 - Many of the `app.py` Redis issues (hardcoded host, async/sync mismatch) are already documented in the Known Sharp Edges section above.
 
@@ -271,28 +273,30 @@ Critical runtime bugs and cross-file spelling/consistency fixes.
 - **W1.1d** — ✅ `bash check.sh` green (181 tests). Redis mocks in `tests/test_api.py` / `tests/conftest.py` updated to `AsyncMock` for `set`.
 - Commit: `fix: fix async Redis client and load_dotenv in app.py [AI assistance]`
 
-#### W1.2 — Cross-File Spelling & Typo Fixes
+#### W1.2 — Cross-File Spelling & Typo Fixes ✅ COMPLETE
 
 > 🟡 **CAUTION**: Every fix touches multiple files. Grep for all occurrences before editing.
 
-- **W1.2a** — Rename `model_evalute.py` → `model_evaluate.py`; update `dvc.yaml` and imports (Issues #1 & #2)
-- **W1.2b** — Fix `metrices` → `metrics` and `auc_ruc` → `auc_roc` across config, entity, configuration, tests (Issues #3–#6)
-- **W1.2c** — Fix single-file typos: `validation_report_tempelate`, `Loggin`, `Model evalutaion`, `My_Staking_Model_Project` (Issues #7–#10)
-- **W1.2d** — Standardise MLflow run name casing (Issues #11 & #12)
-- **W1.2e** — Run `bash check.sh` + `grep -r "metrices" .` to confirm zero remaining
-- Commit: `fix: fix all spelling typos across config, entity, pipeline, and tuning [AI assistance]`
+- **W1.2a** — ✅ Rename `model_evalute.py` → `model_evaluate.py`; update `dvc.yaml` and imports (Issues #1 & #2)
+- **W1.2b** — ✅ Fix `metrices` → `metrics` and `auc_ruc` → `auc_roc` across config, entity, configuration, tests (Issues #3–#6)
+- **W1.2c** — ✅ Fix single-file typos: `validation_report_tempelate`, `Loggin`, `Model evalutaion`, `My_Staking_Model_Project` (Issues #7–#10)
+- **W1.2d** — ✅ Standardise MLflow run name casing (Issues #11 & #12)
+- **W1.2e** — ✅ `bash check.sh` green (181 tests); `grep -r "metrices" .` zero remaining in code. Remaining hits only in `dvc.lock` (generated) and this roadmap.
+- Commits: `d41134d` (a), `2891724` (b), `5fc6981` (c), `51b243c` (d), all on the `W1-bug-fixes` branch (PR to `main` at end of W1).
 
-#### W1.3 — Naming, Consistency & Config Issues
+#### W1.3 — Naming, Consistency & Config Issues ✅ COMPLETE
 
 > 🟡 **CAUTION**: The swapped filename constants (step W1.3a) are the riskiest — trace all consumers before changing.
 
-- **W1.3a** — Investigate and fix swapped `test_file_name` / `train_file_name` (Issue #13)
-- **W1.3b** — Fix validation report file extension `.txt` → `.json` (Issue #14)
-- **W1.3c** — Align config keys with entity field names (Issues #15 & #16)
-- **W1.3d** — Rename `confusion_metrics.png` → `confusion_matrix.png` (Issue #17)
-- **W1.3e** — Fix config indentation to 2-space (Issue #35); convert CRLF → LF in `schema.yaml` (Issue #36)
-- **W1.3f** — Run `bash check.sh`
+- **W1.3a** — ✅ Fixed swapped `test_file_name` / `train_file_name` (Issue #13). Investigated: constants are unused dead code (no consumers).
+- **W1.3b** — ✅ Validation report file extension `.txt` → `.json` (Issue #14)
+- **W1.3c** — ✅ Aligned config keys with entity field names (Issues #15 & #16)
+- **W1.3d** — ✅ Renamed `confusion_metrics.png` → `confusion_matrix.png` (Issue #17)
+- **W1.3e** — ✅ Config indentation to 2-space (Issue #35); converted CRLF → LF in `schema.yaml` (Issue #36)
+- **W1.3f** — ✅ `bash check.sh` green (181 tests)
 - Commit: `fix: fix naming inconsistencies, config keys, and file extensions [AI assistance]`
+
+#### W1 — Bug Fixes ✅ COMPLETE
 
 ---
 
