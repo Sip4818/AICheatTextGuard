@@ -231,7 +231,7 @@ def test_get_model_evaluation_config():
     assert hasattr(config, "target_column_name")
     assert hasattr(config, "model_evaluation_artifact_file_path")
     assert hasattr(config, "plot_file_path")
-    assert hasattr(config, "metrices")
+    assert hasattr(config, "metrics")
     assert hasattr(config, "push_model_to_gcs")
     assert hasattr(config, "gcs_bucket_name")
 
@@ -240,10 +240,10 @@ def test_get_model_evaluation_config():
     assert isinstance(config.target_column_name, str)
     assert isinstance(config.model_evaluation_artifact_file_path, str)
     assert isinstance(config.plot_file_path, str)
-    assert isinstance(config.metrices, list)
+    assert isinstance(config.metrics, list)
     assert isinstance(config.push_model_to_gcs, bool)
     assert isinstance(config.gcs_bucket_name, str)
-    assert len(config.metrices) > 0
+    assert len(config.metrics) > 0
     assert config.push_model_to_gcs in [True, False]
 
 

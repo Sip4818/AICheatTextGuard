@@ -209,7 +209,7 @@ class ConfigurationManager:
                 target_column_name=self.schema.target_column_name,
                 model_evaluation_artifact_file_path=self.model_evaluation_cfg.model_evaluation_file_path,
                 plot_file_path=self.model_evaluation_cfg.plot_file_path,
-                metrices=self.model_evaluation_cfg.metrices,
+                metrics=self.model_evaluation_cfg.metrics,
                 push_model_to_gcs=self.model_evaluation_cfg.push_model_to_gcs,
                 gcs_bucket_name=self.data_ingestion_cfg.bucket_name,
             )
