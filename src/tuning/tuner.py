@@ -11,7 +11,7 @@ class Tuner:
         tuning_cfg: ModelTrainerTuningConfig
         """
         self.cfg = tuning_cfg
-        self.experiment_name = "My_Staking_Model_Project"
+        self.experiment_name = "My_Stacking_Model_Project"
 
         # 1. Ensure the tracking URI is set globally
         mlflow.set_tracking_uri(tracking_uri)

@@ -176,10 +176,10 @@ class TestTuner:
             tuner._setup_mlflow()
 
             mock_mlflow.create_experiment.assert_called_once_with(
-                "My_Staking_Model_Project"
+                "My_Stacking_Model_Project"
             )
             mock_mlflow.set_experiment.assert_called_once_with(
-                "My_Staking_Model_Project"
+                "My_Stacking_Model_Project"
             )
 
     def test_setup_mlflow_experiment_exists(self):
@@ -193,7 +193,7 @@ class TestTuner:
 
             mock_mlflow.create_experiment.assert_not_called()
             mock_mlflow.set_experiment.assert_called_once_with(
-                "My_Staking_Model_Project"
+                "My_Stacking_Model_Project"
             )
 
     def test_tune_xgb_level1(self):

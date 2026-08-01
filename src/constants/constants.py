@@ -64,7 +64,7 @@ params_dict_format: dict[str, Any] = {
         },
     }
 }
-validation_report_tempelate: dict[str, Any] = {
+validation_report_template: dict[str, Any] = {
     "schema_check": {},
     "missing_values_check": {},
     "allowed_values_check": {},

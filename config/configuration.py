@@ -200,7 +200,7 @@ class ConfigurationManager:
     def get_model_evaluation_config(self) -> ModelEvaluationConfig:
         try:
             create_dir(
-                self.model_evaluation_cfg.root_dir, "Model evalutaion root artifact"
+                self.model_evaluation_cfg.root_dir, "Model evaluation root artifact"
             )
 
             return ModelEvaluationConfig(

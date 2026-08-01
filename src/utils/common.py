@@ -204,7 +204,7 @@ def save_object(model: object, model_path: str) -> None:
 
 
 def log_file_size(path: str, label: str = "File") -> None:
-    """Loggin file size"""
+    """Logging file size"""
     try:
         size_kb = os.path.getsize(path) / 1024
         logger.info(f"{label} size: {size_kb:.2f} KB")
