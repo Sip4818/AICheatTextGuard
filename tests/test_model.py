@@ -312,3 +312,37 @@ class TestUtils:
         assert "Best Score : 0.95" in captured.out
         assert "C: 0.1" in captured.out
         assert "max_iter: 100" in captured.out
+
+
+class TestStackedModel:
+    def test_predict_proba_chains_preprocess_level1_level2(self):
+        preprocessor = MagicMock()
+        preprocessor.transform.return_value = np.array([[0.1, 0.2], [0.3, 0.4]])
+        xgb_model = MagicMock()
+        xgb_model.predict_proba.return_value = np.array([[0.6, 0.4], [0.7, 0.3]])
+        lr_model = MagicMock()
+        lr_model.predict_proba.return_value = np.array([[0.4, 0.6], [0.5, 0.5]])
+        meta_model = MagicMock()
+        meta_model.predict_proba.return_value = np.array([[0.5, 0.5], [0.6, 0.4]])
+
+        from src.model.stack_model import StackedModel
+
+        sm = StackedModel(
+            preprocessor=preprocessor,
+            xgb_model=xgb_model,
+            lr_model=lr_model,
+            meta_model=meta_model,
+        )
+
+        result = sm.predict_proba(MagicMock())
+
+        preprocessor.transform.assert_called_once()
+        xgb_model.predict_proba.assert_called_once_with(
+            preprocessor.transform.return_value
+        )
+        lr_model.predict_proba.assert_called_once_with(
+            preprocessor.transform.return_value
+        )
+        meta_input = meta_model.predict_proba.call_args.args[0]
+        np.testing.assert_allclose(meta_input, np.array([[0.4, 0.6], [0.3, 0.5]]))
+        assert result is meta_model.predict_proba.return_value
