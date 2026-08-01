@@ -111,6 +111,7 @@ Do not manually edit generated artifacts unless the user explicitly asks. Prefer
 ## Coding Guidelines
 
 - **Always ask for explicit permission before pushing any changes to the remote repository.** Do not push without the user saying so.
+- **Workflow: use pull requests, not direct pushes to `main`.** For any change, create a feature branch (e.g. `W1.2-spelling-fixes`), commit, run `bash check.sh`, push the branch, and open a PR to `main`. Post the PR link for review. Only push directly to `main` if the user explicitly asks.
 - Before editing, creating, deleting, formatting, staging, committing, or pushing any file, ask the user for explicit permission. Do not change even a single line without approval.
 - Keep edits scoped to the requested behavior.
 - Preserve existing serialized model contracts unless retraining/regeneration is part of the task.
@@ -132,6 +133,7 @@ Do not manually edit generated artifacts unless the user explicitly asks. Prefer
 - Do not leave developer-only artifacts or secrets instructions that conflict with production builds.
 
 ## Agent Changelog
+- **Workflow change**: All future changes land via feature branch + PR to `main` instead of direct pushes (unless explicitly requested).
 - **W1.1 complete (Aug 2026 roadmap)**: Fixed Redis async/sync bugs in `app.py` — added `load_dotenv()`, honored `REDIS_HOST`, switched to `redis.asyncio.Redis` via `_init_redis()` (sync probe → async client), awaited `r.set`. Updated Redis mocks to `AsyncMock` in `tests/test_api.py` and `tests/conftest.py`. `bash check.sh` green (181 tests).
 - **Full test suite complete**: 181 tests across 10 test files + conftest, all passing.
 - Implemented `tests/test_preprocessing.py` (5 tests covering split_data, identity_func, initiate_data_transformation, file-not-found error).
@@ -363,4 +365,5 @@ Critical runtime bugs and cross-file spelling/consistency fixes.
 | ✅ | Validate YAML files after editing | W1.3, W3.1 |
 | ✅ | Get explicit user approval before starting each week | All weeks |
 | ✅ | Do not push without explicit user instruction | All weeks |
+| ✅ | Land changes via a feature branch + PR to `main`, not direct pushes | All weeks |
 | ✅ | Include `[AI assistance]` in all AI-assisted commit messages | All weeks |
