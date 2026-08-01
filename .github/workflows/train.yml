@@ -1,0 +1,39 @@
+name: Train Pipeline
+
+on:
+  workflow_dispatch:
+
+jobs:
+  train:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Cache MiniLM model
+      id: cache-minilm
+      uses: actions/cache@v4
+      with:
+        path: temp
+        key: minilm-l6-v2
+
+    - name: Auth to GCP
+      id: auth
+      uses: google-github-actions/auth@v2
+      with:
+        credentials_json: '${{ secrets.GCP_SA_KEY }}'
+        create_credentials_file: true
+
+    - name: Set up uv
+      uses: astral-sh/setup-uv@v5
+      with:
+        python-version: '3.11.15'
+
+    - name: Install dependencies
+      run: uv sync --group dev --group backend --group training --group ui
+
+    - name: Run training pipeline
+      env:
+        GOOGLE_APPLICATION_CREDENTIALS: ${{ steps.auth.outputs.credentials_file_path }}
+      run: uv run dvc repro
